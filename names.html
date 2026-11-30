@@ -75,9 +75,9 @@
   .res{display:block;font-size:12px;font-weight:600;margin:4px 4px 0;min-height:15px}
   .res.ok{color:var(--greenTx)}
   .res.bad{color:var(--red)}
-  #exp,#resetCard{padding:12px}
-  #resetCard .rowBtns{margin-top:0}
-  .resetHint{font-size:13px;color:var(--sec);margin:8px 4px 0}
+  #exp{padding:12px}
+  #resetBtn{margin-inline-start:auto;align-self:flex-start;flex:none;border:0;border-radius:999px;background:var(--card);color:var(--red);font:inherit;font-size:14px;font-weight:600;padding:7px 13px;margin-top:4px}
+  #resetBtn:disabled{opacity:.5}
   #expNote{margin:8px 4px 0}
   #expNote.ok{color:var(--greenTx)}
   #dlReady{display:block;width:100%;border:0;border-radius:12px;background:var(--greenBg);color:var(--greenTx);font:inherit;font-size:16px;font-weight:600;padding:12px;margin-top:8px}
@@ -127,6 +127,7 @@
       <a class="batLink" id="batLink" href="./"></a>
       <div id="status">טוען...</div>
     </div>
+    <button id="resetBtn">↺ איפוס</button>
   </div>
 
   <div class="seg" id="tabs"><button data-v="reg" class="on">רישום</button><button data-v="station">תחנה</button><button data-v="table">טבלה</button></div>
@@ -182,11 +183,6 @@
     <div class="note hidden" id="expNote"></div>
   </div>
 
-  <div class="sh">אחרי המדידה</div>
-  <div class="card" id="resetCard">
-    <div class="rowBtns"><button id="resetBtn" class="del">איפוס למדידה הבאה</button></div>
-    <div class="resetHint">נשמר עותק ארכיון בדרייב, ואז נמחקים השמות, התחנות, הזמנים והזינוקים. מאגר השמות נשאר.</div>
-  </div>
   </div>
 
   <div id="tabStation" class="hidden">
@@ -563,20 +559,20 @@
   var BAT_NAME = APP.batName;
   $('resetBtn').addEventListener('click', function () {
     if (saving || exporting) return;
-    if (!confirm('לאפס את ' + L.unit + ' למדידה הבאה?\n\nכדאי קודם לייצא את התוצאות לאקסל. יישמר עותק ארכיון בדרייב, ואז יימחקו ' + entries.length + ' רשומים, התחנות, הזמנים והזינוקים.')) return;
+    if (!confirm('לאפס את ' + L.unit + ' למדידה הבאה?\n\nכדאי קודם לייצא את התוצאות לאקסל. יישמר עותק ארכיון בדרייב, ואז יימחקו ' + entries.length + ' רשומים, התחנות, הזמנים והזינוקים. מאגר השמות נשאר.')) return;
     var typed = prompt('כדי לאשר, כתוב את השם: ' + BAT_NAME);
     if (typed === null) return;
     if (typed.trim() !== BAT_NAME) { toast('השם לא תואם, לא אופס'); return; }
     saving = true; $('resetBtn').disabled = true; $('resetBtn').textContent = 'מאפס...';
     google.script.run
       .withSuccessHandler(function (r) {
-        saving = false; $('resetBtn').disabled = false; $('resetBtn').textContent = 'איפוס למדידה הבאה';
+        saving = false; $('resetBtn').disabled = false; $('resetBtn').textContent = '↺ איפוס';
         if (!r || !r.ok) { toast('לא אופס'); return; }
         setState(r.state); resetForm(); renderMissing();
         toast('אופס. הארכיון נשמר בדרייב');
       })
       .withFailureHandler(function (err) {
-        saving = false; $('resetBtn').disabled = false; $('resetBtn').textContent = 'איפוס למדידה הבאה';
+        saving = false; $('resetBtn').disabled = false; $('resetBtn').textContent = '↺ איפוס';
         toast('האיפוס נכשל' + (err && err.message ? ': ' + err.message : ''));
       })
       .resetFromAppB(BAT, typed.trim());
