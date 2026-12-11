@@ -1,6 +1,6 @@
 // חיבור לשרת, כניסה בקוד, ותרגום google.script.run לבקשות POST.
-// קוד גישה אחד לכל האפליקציה. אחרי כניסה השרת שולח את רשימת הקבוצות (עם השמות והמונחים) ואת הלוגו,
-// והם נשמרים בטלפון. בוחרים קבוצה במסך הראשי, והיא נשמרת ב-session.b.
+// קוד גישה אחד לכל האפליקציה. אחרי כניסה השרת שולח את רשימת הקבוצות (עם השמות והמונחים), את הלוגו
+// ואסימון. בטלפון נשמר האסימון ולא הקוד עצמו. בוחרים קבוצה במסך הראשי, והיא נשמרת ב-session.b.
 var APP = (function () {
   var API_URL = 'https://script.google.com/macros/s/AKfycbzbOtFR7dg26M_DyC_6W89kU1xphbv0aiaENAGJ6VIhmqmnPq4-96ItqA3OvA5KamBHmA/exec';
   var SKEY = 'rt_session';
@@ -30,22 +30,30 @@ var APP = (function () {
   }
 
   function save() { put(SKEY, JSON.stringify(session)); }
-  // כניסה (או רענון ברקע): הקוד מחזיר את כל הקבוצות. הבחירה הקודמת נשמרת אם הקבוצה עדיין קיימת.
+  function keep(s, token) {
+    var prev = session && session.b;
+    s.token = token;
+    s.b = s.battalions.some(function (x) { return x.b === prev; }) ? prev : '';
+    session = s; save(); cur = current();
+    return s;
+  }
+  // כניסה בקוד: השרת מחזיר את כל הקבוצות ואסימון. הבחירה הקודמת נשמרת אם הקבוצה עדיין קיימת.
   function login(code) {
-    return post({ action: 'login', code: code }).then(function (s) {
-      var prev = session && session.b;
-      s.code = code;
-      s.b = s.battalions.some(function (x) { return x.b === prev; }) ? prev : '';
-      session = s; save(); cur = current();
-      return s;
-    });
+    return post({ action: 'login', code: code }).then(function (s) { return keep(s, s.token); });
+  }
+  // רענון ברקע בפתיחה. טלפון שנכנס לפני העדכון (שמר את הקוד) מקבל אסימון והקוד נמחק.
+  function refresh() {
+    if (session && !session.token && session.code) return login(session.code);
+    return post({ action: 'session', token: session && session.token }).then(function (s) { return keep(s, session.token); });
   }
   function choose(b) { session.b = b; save(); cur = current(); }
   function logout() { session = null; put(SKEY, ''); }
 
   function call(action, args) {
     if (!session) return Promise.reject(Object.assign(new Error('no_session'), { denied: true }));
-    return post({ action: action, b: cur ? cur.b : '', code: session.code, args: args || [] });
+    var body = { action: action, b: cur ? cur.b : '', args: args || [] };
+    if (session.token) body.token = session.token; else body.code = session.code;
+    return post(body);
   }
 
   // google.script.run כמו בדפים המקוריים: הארגומנט הראשון (הקבוצה) מוחלף בזו של הכניסה
@@ -90,7 +98,7 @@ var APP = (function () {
 
   var c = cur || {};
   return {
-    page: page, login: login, logout: logout, choose: choose, call: call, get: get, put: put,
+    page: page, login: login, refresh: refresh, logout: logout, choose: choose, call: call, get: get, put: put,
     get session() { return session; },
     bat: c.b || '', kind: c.kind || '', batName: c.name || '', labels: c.labels || {}
   };

@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,8 +18,8 @@
 <link rel="icon" href="icons/icon-192.png">
 <title>טיימר</title>
 <style>
-  :root{--bg:#f2f2f7;--card:#fff;--line:#e5e5ea;--tx:#1c1c1e;--sec:#8e8e93;--fill:#e9e9ee;--blue:#007aff;--green:#34c759;--greenTx:#248a3d;--greenBg:#e4f6e9;--red:#ff3b30;--warn:#b25000}
-  @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--line:#38383a;--tx:#fff;--sec:#98989f;--fill:#2c2c2e;--blue:#0a84ff;--green:#30d158;--greenTx:#30d158;--greenBg:#12301b;--red:#ff453a;--warn:#ffb340}}
+  :root{color-scheme:light;--bg:#f4f6f2;--card:#fff;--line:#dde4de;--tx:#0f3b2c;--sec:#4d6358;--fill:#e5ebe5;--seg:#dbe4dc;--blue:#0f3b2c;--ink:#0f3b2c;--lime:#c4f03a;--halo:#e8f8b8;
+    --green:#c4f03a;--greenTx:#0b7a35;--greenBg:#dff3e6;--red:#d1241b;--redBg:#fbe0dd;--warn:#9a4a00}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0}
   body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;font-size:17px;
@@ -26,9 +29,9 @@
   .logo{width:46px;height:46px;flex:none}
   .logo img{width:100%;height:100%;object-fit:contain;display:block}
   .top h1{font-size:28px;font-weight:700;letter-spacing:-0.4px;margin:0;line-height:1.1}
-  #status{font-size:13px;color:var(--sec);min-height:17px;margin-top:2px}
+  #status{font-size:14px;color:var(--sec);min-height:17px;margin-top:2px}
   #status.warn{color:var(--warn)}
-  .sh{font-size:13px;color:var(--sec);margin:0 16px 6px}
+  .sh{font-size:14px;font-weight:600;color:var(--sec);margin:0 16px 6px}
   .card{background:var(--card);border-radius:16px;padding:12px;margin-bottom:12px}
   #chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--fill);color:var(--tx);font:inherit;font-size:15px;font-weight:500;padding:9px 14px;
@@ -40,7 +43,7 @@
   button.wide{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:600;padding:14px;color:#fff;background:var(--blue)}
   button.wide:disabled{background:var(--fill);color:var(--sec)}
   #startBtn{margin-top:12px}
-  #finishBtn{flex:0 0 30%;min-height:150px;border:0;border-radius:28px;background:var(--green);color:#fff;font:inherit;
+  #finishBtn{flex:0 0 36%;min-height:170px;border:0;border-radius:28px;background:var(--green);color:#fff;font:inherit;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin-bottom:12px;
     box-shadow:0 8px 20px rgba(52,199,89,.28);transition:transform .08s ease,filter .08s ease}
   #finishBtn b{font-size:46px;font-weight:700;line-height:1.05}
@@ -66,6 +69,39 @@
   #cdNum.go{color:var(--green)}
   #cdGroups{font-size:15px;color:var(--sec);margin:6px 0 12px}
   #cdCancel{border:0;border-radius:14px;background:var(--fill);color:var(--red);font:inherit;font-size:16px;font-weight:600;padding:12px;width:100%}
+
+  body{font-family:Rubik,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+  .bar{display:flex;align-items:center;gap:10px;margin:2px 2px 6px;font-size:15px}
+  .bar .batLink{background:var(--ink);color:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;margin:0}
+  .bar #groupsOut{margin-inline-start:auto;color:var(--sec)}
+  .clockRow{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 4px}
+  #clock{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  #clock.idle{color:var(--seg)}
+  #clockSub{font-size:15px;text-align:left;line-height:1.4;color:var(--sec)}
+  #status{margin:0 2px 8px}
+  .sh{margin:4px 2px 8px}
+  .card{border-radius:20px}
+  .chip{background:var(--seg)}
+  .chip.sel{background:var(--ink);color:#fff}
+  .chip.on{background:var(--halo);color:var(--ink)}
+  button.wide{border-radius:999px;background:var(--ink);font-size:18px;padding:15px}
+  button.wide:disabled{background:var(--seg);color:var(--sec)}
+  #finishBtn{flex:none;align-self:center;width:min(58vw,232px);height:min(58vw,232px);min-height:0;border-radius:50%;background:var(--lime);color:var(--ink);
+    box-shadow:0 0 0 12px var(--halo);margin:14px 0 16px}
+  #finishBtn b{font-size:54px;font-weight:800}
+  #finishBtn small{font-size:18px}
+  #finishBtn:disabled{background:var(--seg);color:var(--sec);box-shadow:0 0 0 12px var(--fill)}
+  #row button{border-radius:999px;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:8px 6px}
+  #row button.danger{color:var(--red)}
+  #row button.arm{background:var(--red);color:#fff;text-decoration:none}
+  #list{background:none;padding:0;border-radius:0}
+  .li{background:var(--fill);border-bottom:0;border-top:3px solid var(--bg);padding:10px 16px}
+  .li:first-child{background:var(--seg)}
+  .li b{font-size:21px;font-weight:800}
+  .li span{color:var(--ink);font-size:19px;font-weight:600}
+  .empty{background:var(--fill);border-radius:16px}
+  #cdNum.go{color:var(--greenTx)}
+  #cdCancel{border-radius:999px;background:var(--redBg)}
   .hidden{display:none !important}
 </style>
 <link rel="stylesheet" href="app.css">
@@ -73,14 +109,15 @@
 </head>
 <body class="timer">
 <div id="app">
-  <div class="top">
-    <div class="logo"><img data-logo alt=""></div>
-    <div>
-      <h1>טיימר</h1>
-      <a class="batLink" id="batLink" href="./"></a>
-      <div id="status"></div>
-    </div>
+  <div class="bar">
+    <a class="batLink" id="batLink" href="./"></a>
+    <span id="groupsOut"></span>
   </div>
+  <div class="clockRow">
+    <div id="clock" class="idle">0:00</div>
+    <div id="clockSub"></div>
+  </div>
+  <div id="status"></div>
 
   <div id="startCard">
     <div class="sh" id="startHint">זינוק: בוחרים קבוצה ולוחצים ברגע הזינוק</div>
@@ -136,8 +173,8 @@
     Object.keys(state.starts).forEach(function (g) { if (b === null || state.starts[g] < b) b = state.starts[g]; });
     return b !== null ? b : (state.finishes[0] || 0);
   }
-  function digitsOf(ms) {
-    var t = Math.max(0, Math.floor(ms / 1000));
+  function digitsOf(ms, up) {
+    var t = Math.max(0, up ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
     return Math.floor(t / 3600) * 10000 + Math.floor((t % 3600) / 60) * 100 + t % 60;
   }
   function elapsed(ms) {
@@ -198,13 +235,21 @@
       html += '<div class="li"><b>' + (i + 1) + '</b><span>' + elapsed(state.finishes[i] - b0) + '</span></div>';
     }
     $('list').innerHTML = html || '<div class="empty">כאן יופיעו הסיומים, עם הזמן מהזינוק הראשון</div>';
-    renderChips();
+    $('groupsOut').textContent = started ? startedCount() + (startedCount() === 1 ? ' קבוצה יצאה' : ' קבוצות יצאו') : '';
+    $('clockSub').textContent = started ? state.finishes.length + ' סיימו' : '';
+    renderChips(); renderClock();
+  }
+  function renderClock() {
+    var on = startedCount() > 0;
+    var end = state.ended && state.finishes.length ? state.finishes[state.finishes.length - 1] : Date.now();
+    $('clock').textContent = on ? elapsed(end - base()) : '0:00';
+    $('clock').className = on ? '' : 'idle';
   }
 
   function requestSync() { dirty = true; state.pending = true; save(); setTimeout(doSync, 300); }
 
   function doSync() {
-    if (syncing || !dirty || !state.session) return;
+    if (syncing || !dirty || !state.session || state.localOnly) return;
     syncing = true; dirty = false;
     setStatus('שולח לגיליון...', false);
     var starts = {}, b0 = base();
@@ -218,14 +263,14 @@
           setStatus('מסונכרן: ' + r.count + ' סיומים, ' + r.started + ' זינוקים', false);
           if (dirty) doSync();
         } else if (r && r.reason === 'reset') {
-          state = fresh(); selected = {}; force = false; dirty = false; save(); render();
-          setStatus('הגיליון אופס למדידה חדשה. המדידה הקודמת נמחקה מהטלפון.', true);
+          state.localOnly = true; force = false; dirty = false; save(); render();
+          setStatus('הגיליון אופס. הזמנים של המדידה הזו נשארו רק בטלפון. למדידה חדשה: סיום מדידה ואז מדידה חדשה.', true);
         } else if (r && r.reason === 'has_data') {
-          if (confirm('בגיליון זמנים כבר יש ' + r.count + ' זמנים. למחוק אותם ולהתחיל מדידה חדשה?')) {
+          if (confirm('בגיליון כבר יש ' + r.count + ' זמנים ממדידה אחרת (אולי מטלפון אחר).\n\nאישור = למחוק אותם ולשלוח את הזמנים מהטלפון הזה.\nביטול = להשאיר את הגיליון, והזמנים נשמרים רק בטלפון הזה.')) {
             force = true; dirty = true; doSync();
           } else {
-            state = fresh(); selected = {}; save(); render();
-            setStatus('המדידה בוטלה. הזמנים בגיליון לא השתנו.', true);
+            state.localOnly = true; save(); render();
+            setStatus('הזמנים נשמרים רק בטלפון הזה. הגיליון לא השתנה.', true);
           }
         } else {
           dirty = true; setStatus('שגיאה בשליחה, מנסה שוב', true);
@@ -235,7 +280,7 @@
         syncing = false; dirty = true;
         setStatus('אין חיבור. הזמנים שמורים בטלפון ויישלחו כשיחזור.', true);
       })
-      .syncB(BAT, state.session, state.finishes.map(function (f) { return digitsOf(f - b0); }), starts, force);
+      .syncB(BAT, state.session, state.finishes.map(function (f) { return digitsOf(f - b0, true); }), starts, force);
   }
 
   function keepAwake() {
@@ -313,10 +358,14 @@
     save(); render(); setStatus('הזינוק בוטל', false);
   });
 
+  var lastTap = 0;
   $('finishBtn').addEventListener('pointerdown', function (e) {
     e.preventDefault();
     if (!startedCount() || state.ended || state.finishes.length >= MAX) return;
-    state.finishes.push(Date.now());
+    var now = Date.now();
+    if (now - lastTap < 400) return;
+    lastTap = now;
+    state.finishes.push(now);
     save(); render(); buzz(); requestSync();
   });
 
@@ -344,7 +393,7 @@
 
   document.addEventListener('visibilitychange', function () { if (startedCount() && !state.ended) keepAwake(); });
 
-  $('batLink').textContent = L.unit + ' · החלפה';
+  $('batLink').textContent = L.unit;
   try { load(); } catch (e) {}
   render();
   if (startedCount() && !state.ended) keepAwake();
@@ -356,6 +405,7 @@
   setInterval(tickCountdown, 100);
   setInterval(function () {
     if (state.ended) return;
+    renderClock();
     var now = Date.now(), spans = document.querySelectorAll('#chips span[data-g]');
     for (var i = 0; i < spans.length; i++) {
       var t = state.starts[groups[Number(spans[i].getAttribute('data-g'))]];

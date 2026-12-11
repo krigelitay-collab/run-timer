@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f2">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,74 +14,90 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <title>טיימר ריצה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
 <style>
-  :root{--bg:#f2f2f7;--card:#fff;--line:#e5e5ea;--tx:#1c1c1e;--sec:#8e8e93;--fill:#e9e9ee;--blue:#007aff;--green:#34c759;--red:#ff3b30;--warn:#b25000;--warnBg:#fff4e0}
-  @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--line:#38383a;--tx:#fff;--sec:#98989f;--fill:#2c2c2e;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--warn:#ffb340;--warnBg:#2e2412}}
+  /* ערכת העיצוב "מסלול": ירוק עמוק וליים, צבע בהיר בלבד */
+  :root{color-scheme:light;--bg:#f4f6f2;--card:#fff;--tx:#0f3b2c;--sec:#4d6358;--l1:#e5ebe5;--l2:#dbe4dc;--l3:#d0dcd2;--ink:#0f3b2c;--lime:#c4f03a;--red:#d1241b;--warn:#9a4a00;--warnBg:#fff1db}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;font-size:17px;touch-action:manipulation}
-  #app{max-width:560px;margin:0 auto;padding:10px 16px 40px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-  .top{display:flex;align-items:center;gap:12px;margin:4px 4px 18px}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:Rubik,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:17px;touch-action:manipulation;display:flex;flex-direction:column}
+  #app{flex:1;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom)}
+  .pad{padding:0 20px}
+  .top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
   .logo{width:52px;height:52px;flex:none}
   .logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:12px}
-  .top h1{font-size:28px;font-weight:700;letter-spacing:-0.4px;margin:0;line-height:1.1}
-  .top .sub{font-size:13px;color:var(--sec);margin-top:2px}
-  .sh{font-size:13px;color:var(--sec);margin:0 16px 6px}
-  .card{background:var(--card);border-radius:16px;margin-bottom:18px;overflow:hidden}
-  .bat{display:flex;align-items:center;width:100%;border:0;background:none;font:inherit;color:var(--tx);text-align:start;padding:15px 16px;border-bottom:.5px solid var(--line)}
-  .bat:last-child{border-bottom:0}
-  .bat b{font-weight:600}
-  .bat .chk{margin-inline-start:auto;color:var(--blue);font-weight:700;visibility:hidden}
-  .bat.on .chk{visibility:visible}
-  #login{padding:14px}
-  #login p{margin:0 4px 10px;font-size:15px;color:var(--sec)}
+  h1{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1}
+  .sub{font-size:16px;color:var(--sec);margin-top:4px}
+  .bar{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+  .pill{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;border:0;font-family:inherit}
+  .linkBtn{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:6px 2px}
+  .linkBtn.r{margin-inline-start:auto;color:var(--sec);font-weight:500}
+  #stat{font-size:16px;margin-top:8px;min-height:20px}
+  #stat b{font-weight:700}
+  #login{background:var(--card);border-radius:20px;padding:16px;margin:0 20px}
+  #login p{margin:0 4px 12px;font-size:16px;color:var(--sec)}
   #login p.bad{color:var(--red)}
-  #codeIn{font:inherit;color:var(--tx);border:0;outline:none;background:var(--fill);border-radius:12px;padding:12px 14px;width:100%;text-align:center;font-size:22px;letter-spacing:2px}
-  button.wide{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:600;padding:14px;color:#fff;background:var(--blue);margin-top:10px}
-  button.wide:disabled{background:var(--fill);color:var(--sec)}
-  .go{display:flex;gap:12px;margin-bottom:18px}
-  .go a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:130px;border-radius:22px;text-decoration:none;color:#fff;font-weight:700;font-size:22px}
-  .go a small{font-size:14px;font-weight:500;opacity:.9}
-  #timerLink{background:var(--green)}
-  #namesLink{background:var(--blue)}
-  #stationsLink{background:var(--warn);min-height:72px;flex-direction:row;gap:10px;margin-bottom:18px}
-  #stationsLink small{font-size:15px}
-  #logout{display:block;margin:0 auto 18px;border:0;background:none;color:var(--sec);font:inherit;font-size:14px}
-  #install{background:var(--warnBg);color:var(--warn);padding:12px 14px;font-size:15px;line-height:1.4}
+  #codeIn{font:inherit;color:var(--tx);border:0;outline:none;background:var(--l1);border-radius:14px;padding:14px;width:100%;text-align:center;font-size:22px;letter-spacing:2px}
+  button.wide{display:block;width:100%;border:0;border-radius:999px;font:inherit;font-size:18px;font-weight:600;padding:16px;color:#fff;background:var(--ink);margin-top:12px}
+  button.wide:disabled{background:var(--l2);color:var(--sec)}
+  .lanes{flex:1;display:flex;flex-direction:column;margin-top:20px;min-height:330px}
+  .lanes a,.lanes button{flex:1;display:flex;align-items:center;gap:18px;padding:0 22px;color:var(--ink);text-decoration:none;border:0;border-top:3px solid var(--bg);background:var(--l1);font:inherit;text-align:start;width:100%}
+  .lanes > :nth-child(2){background:var(--l2)}
+  .lanes > :nth-child(3){background:var(--l3)}
+  .lanes > :first-child{background:var(--lime)}
+  .lanes i{font-style:normal;font-size:60px;font-weight:800;width:46px;line-height:1;flex:none}
+  .lanes b{font-size:32px;font-weight:700;display:block;line-height:1.1}
+  .lanes small{font-size:16px}
+  .lanes a:active,.lanes button:active{filter:brightness(.95)}
+  #bats{flex:1;display:flex;flex-direction:column;margin-top:8px}
+  #bats button{flex:none;min-height:84px;background:var(--l1)}
+  #bats button:first-child{background:var(--l1)}
+  #bats button b{font-size:26px}
+  #install{background:var(--warnBg);color:var(--warn);padding:12px 16px;font-size:15px;line-height:1.4;border-radius:16px;margin:0 20px 14px}
   #install button{border:0;border-radius:999px;background:var(--card);color:var(--warn);font:inherit;font-size:15px;font-weight:600;padding:6px 14px;margin-top:8px}
+  .foot{display:flex;justify-content:center;padding:14px 0 18px}
   .hidden{display:none !important}
 </style>
 <script src="app.js"></script>
 </head>
 <body>
 <div id="app">
-  <div class="top">
-    <div class="logo"><img data-logo alt=""></div>
-    <div>
-      <h1 id="title">טיימר ריצה</h1>
-      <div class="sub" id="sub">כניסה בקוד גישה</div>
+  <div class="pad" id="head">
+    <div class="top" id="brand">
+      <div class="logo"><img data-logo alt=""></div>
+      <div>
+        <h1 id="title">טיימר ריצה</h1>
+        <div class="sub" id="sub">כניסה בקוד גישה</div>
+      </div>
     </div>
   </div>
 
-  <div class="card hidden" id="install"></div>
+  <div class="hidden" id="install"></div>
 
-  <div class="card hidden" id="login">
+  <div class="hidden" id="login">
     <p id="loginMsg">הקלד את קוד הגישה שקיבלת</p>
     <input id="codeIn" type="password" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="קוד גישה" dir="ltr">
     <button class="wide" id="loginBtn" disabled>כניסה</button>
   </div>
 
   <div id="pickWrap" class="hidden">
-    <div class="sh" id="pickTitle"></div>
-    <div class="card" id="bats"></div>
+    <div class="lanes" id="bats"></div>
   </div>
 
-  <div id="goWrap" class="hidden">
-    <div class="go">
-      <a id="timerLink" href="timer.html">טיימר<small>זינוקים וסיומים</small></a>
-      <a id="namesLink" href="names.html">רישום שמות<small>ותוצאות</small></a>
+  <div id="goWrap" class="hidden" style="flex:1;display:flex;flex-direction:column">
+    <div class="pad">
+      <div class="bar"><span class="pill" id="unitName"></span><button class="linkBtn" id="change">החלפה</button></div>
+      <h1>מה עושים עכשיו?</h1>
+      <div id="stat"></div>
     </div>
-    <div class="go"><a id="stationsLink" href="names.html#station">תחנות<small>הזנת תוצאות לפי תחנה</small></a></div>
-    <button id="logout">יציאה (כניסה בקוד אחר)</button>
+    <div class="lanes">
+      <a id="timerLink" href="timer.html"><i>1</i><div><b>טיימר</b><small>זינוקים וסיומים</small></div></a>
+      <a id="namesLink" href="names.html"><i>2</i><div><b>רישום</b><small>מספר ושם בסיום</small></div></a>
+      <a id="stationsLink" href="names.html#station"><i>3</i><div><b>תחנות</b><small>תוצאות לפי שם, גם לפני הריצה</small></div></a>
+    </div>
+    <div class="foot"><button class="linkBtn" id="logout">יציאה (כניסה בקוד אחר)</button></div>
   </div>
 </div>
 <script>
@@ -94,28 +110,49 @@
     locked: 'יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.'
   };
 
-  // אחרי כניסה: רשימת הקבוצות מהשרת, ואחרי בחירה כפתורי טיימר / רישום
+  // אחרי כניסה: רשימת הקבוצות מהשרת. אחרי בחירה: שלושה מסלולים (טיימר, רישום, תחנות) ושורת מצב.
+  function unitOf(x) { return x.labels && x.labels.unit || x.name; }
   function showPick() {
-    var s = APP.session, cur = null;
-    $('title').textContent = s.title || 'טיימר ריצה';
-    $('sub').textContent = 'בוחרים, ואז טיימר או רישום שמות';
-    if (s.logo) document.querySelector('img[data-logo]').src = s.logo;
-    var html = '';
+    var s = APP.session, cur = null, html = '';
     (s.battalions || []).forEach(function (x) {
       if (x.b === s.b) cur = x;
-      html += '<button class="bat' + (x.b === s.b ? ' on' : '') + '" data-b="' + x.b + '"><b>' + esc(x.labels && x.labels.unit || x.name) + '</b><span class="chk">✓</span></button>';
+      html += '<button data-b="' + x.b + '"><div><b>' + esc(unitOf(x)) + '</b></div></button>';
     });
-    $('bats').innerHTML = html;
-    $('pickTitle').textContent = cur ? '' : 'בחר:';
     $('login').classList.add('hidden');
-    $('pickWrap').classList.remove('hidden');
+    $('head').classList.toggle('hidden', !!cur);
+    $('pickWrap').classList.toggle('hidden', !!cur);
     $('goWrap').classList.toggle('hidden', !cur);
+    if (!cur) {
+      $('title').textContent = s.title || 'טיימר ריצה';
+      $('sub').textContent = 'בחר מהרשימה';
+      if (s.logo) document.querySelector('img[data-logo]').src = s.logo;
+      $('bats').innerHTML = html;
+      return;
+    }
+    $('unitName').textContent = unitOf(cur);
+    loadStat();
+  }
+  // כמה סיימו וכמה ממתינים לריצה (ברקע, ואם אין קליטה פשוט לא מוצג)
+  var statFor = '';
+  function loadStat() {
+    var b = APP.session.b;
+    if (statFor !== b) $('stat').textContent = '';
+    statFor = b;
+    APP.call('getStateB', []).then(function (st) {
+      if (APP.session.b !== b || !st) return;
+      var pend = (st.entries || []).filter(function (e) { return e[0] < 0; }).length;
+      var parts = [];
+      if (st.timed) parts.push('<b>' + st.timed + '</b> סיימו');
+      parts.push('<b>' + ((st.entries || []).length - pend) + '</b> רשומים');
+      if (pend) parts.push('<b>' + pend + '</b> ממתינים לריצה');
+      $('stat').innerHTML = parts.join(' · ');
+    }, function () {});
   }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function showLogin(reason) {
     $('title').textContent = 'טיימר ריצה'; $('sub').textContent = 'כניסה בקוד גישה';
     document.querySelector('img[data-logo]').src = 'icons/icon-192.png';
-    $('goWrap').classList.add('hidden'); $('pickWrap').classList.add('hidden'); $('login').classList.remove('hidden');
+    $('goWrap').classList.add('hidden'); $('pickWrap').classList.add('hidden'); $('head').classList.remove('hidden'); $('login').classList.remove('hidden');
     $('loginMsg').textContent = MSG[reason] || 'הקלד את קוד הגישה שקיבלת';
     $('loginMsg').className = MSG[reason] ? 'bad' : '';
     $('codeIn').value = ''; $('loginBtn').disabled = true;
@@ -141,6 +178,7 @@
     var b = e.target.closest('button'); if (!b) return;
     APP.choose(b.getAttribute('data-b')); showPick();
   });
+  $('change').addEventListener('click', function () { APP.choose(''); showPick(); });
   $('logout').addEventListener('click', function () {
     if (!confirm('לצאת במכשיר הזה? בכניסה הבאה צריך קוד גישה.')) return;
     APP.logout(); showLogin('');
@@ -164,7 +202,7 @@
   // מי שכבר נכנס ממשיך ישר (גם בלי קליטה). ברקע מתעדכנת רשימת הקבוצות, ואם הקוד הוחלף חוזרים לכניסה.
   if (APP.session && !params.get('login')) {
     showPick();
-    APP.login(APP.session.code).then(showPick, function (e) {
+    APP.refresh().then(showPick, function (e) {
       if (e.denied && e.message !== 'locked') { APP.logout(); showLogin(e.message); }
     });
   }
