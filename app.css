@@ -1,6 +1,5 @@
-/* תוספות לאפליקציה (מסך מלא באייפון ובאנדרואיד) מעל העיצוב של הדפים */
+/* תוספות לאפליקציה מעל העיצוב של הדפים. הדפים מוצגים בתוך המעטפת (index.html), שמטפלת בשוליים של המסך */
 html{-webkit-text-size-adjust:100%}
-#app{padding-top:calc(10px + env(safe-area-inset-top)) !important;padding-left:calc(16px + env(safe-area-inset-left)) !important;padding-right:calc(16px + env(safe-area-inset-right)) !important}
-body.timer #app{padding-bottom:calc(14px + env(safe-area-inset-bottom)) !important}
-body.names #app{padding-bottom:calc(40px + env(safe-area-inset-bottom)) !important}
-#toast{top:calc(14px + env(safe-area-inset-top)) !important}
+#app{padding-left:calc(18px + env(safe-area-inset-left)) !important;padding-right:calc(18px + env(safe-area-inset-right)) !important}
+html.embed #app{padding-top:4px !important;padding-bottom:calc(112px + env(safe-area-inset-bottom)) !important}
+html.embed body.timer .bar{display:none !important}

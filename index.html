@@ -18,171 +18,505 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
 <style>
-  /* ערכת העיצוב "מסלול": ירוק עמוק וליים, צבע בהיר בלבד */
-  :root{color-scheme:light;--bg:#f4f6f2;--card:#fff;--tx:#0f3b2c;--sec:#4d6358;--l1:#e5ebe5;--l2:#dbe4dc;--l3:#d0dcd2;--ink:#0f3b2c;--lime:#c4f03a;--red:#d1241b;--warn:#9a4a00;--warnBg:#fff1db}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--tx);font-family:Rubik,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:17px;touch-action:manipulation;display:flex;flex-direction:column}
-  #app{flex:1;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom)}
-  .pad{padding:0 20px}
-  .top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
-  .logo{width:52px;height:52px;flex:none}
-  .logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:12px}
-  h1{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1}
-  .sub{font-size:16px;color:var(--sec);margin-top:4px}
-  .bar{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
-  .pill{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;border:0;font-family:inherit}
-  .linkBtn{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:6px 2px}
-  .linkBtn.r{margin-inline-start:auto;color:var(--sec);font-weight:500}
-  #stat{font-size:16px;margin-top:8px;min-height:20px}
-  #stat b{font-weight:700}
-  #login{background:var(--card);border-radius:20px;padding:16px;margin:0 20px}
-  #login p{margin:0 4px 12px;font-size:16px;color:var(--sec)}
-  #login p.bad{color:var(--red)}
-  #codeIn{font:inherit;color:var(--tx);border:0;outline:none;background:var(--l1);border-radius:14px;padding:14px;width:100%;text-align:center;font-size:22px;letter-spacing:2px}
-  button.wide{display:block;width:100%;border:0;border-radius:999px;font:inherit;font-size:18px;font-weight:600;padding:16px;color:#fff;background:var(--ink);margin-top:12px}
-  button.wide:disabled{background:var(--l2);color:var(--sec)}
-  .lanes{flex:1;display:flex;flex-direction:column;margin-top:20px;min-height:330px}
-  .lanes a,.lanes button{flex:1;display:flex;align-items:center;gap:18px;padding:0 22px;color:var(--ink);text-decoration:none;border:0;border-top:3px solid var(--bg);background:var(--l1);font:inherit;text-align:start;width:100%}
-  .lanes > :nth-child(2){background:var(--l2)}
-  .lanes > :nth-child(3){background:var(--l3)}
-  .lanes > :first-child{background:var(--lime)}
-  .lanes i{font-style:normal;font-size:60px;font-weight:800;width:46px;line-height:1;flex:none}
-  .lanes b{font-size:32px;font-weight:700;display:block;line-height:1.1}
-  .lanes small{font-size:16px}
-  .lanes a:active,.lanes button:active{filter:brightness(.95)}
-  #bats{flex:1;display:flex;flex-direction:column;margin-top:8px}
-  #bats button{flex:none;min-height:84px;background:var(--l1)}
-  #bats button:first-child{background:var(--l1)}
-  #bats button b{font-size:26px}
-  #install{background:var(--warnBg);color:var(--warn);padding:12px 16px;font-size:15px;line-height:1.4;border-radius:16px;margin:0 20px 14px}
-  #install button{border:0;border-radius:999px;background:var(--card);color:var(--warn);font:inherit;font-size:15px;font-weight:600;padding:6px 14px;margin-top:8px}
-  .foot{display:flex;justify-content:center;padding:14px 0 18px}
-  .hidden{display:none !important}
+  /* המעטפת: שאלות פתיחה, שורת הקשר למעלה, סרגל לשוניות למטה, והדפים עצמם במסגרות שנשארות טעונות */
+  :root{color-scheme:light;--bg:#f4f6f2;--card:#fff;--ink:#0f3b2c;--sec:#4d6358;--l1:#e5ebe5;--l2:#dbe4dc;--l3:#d0dcd2;--lime:#c4f03a;--halo:#e8f8b8;--line:#dde4de;--bad:#d1241b;--warn:#9a4a00;--ease:cubic-bezier(.2,.8,.2,1)}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font-family:Rubik,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;touch-action:manipulation}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input{font:inherit;color:inherit}
+  .hidden{display:none!important}
+  #root{position:fixed;inset:0;overflow:hidden;max-width:620px;margin:0 auto}
+
+  /* מסכים בערימה: מסך קדימה נכנס משמאל (כיוון הקריאה) */
+  .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:transform .36s var(--ease),opacity .36s var(--ease)}
+  .scr.wait{transform:translateX(-100%);pointer-events:none}
+  .scr.gone{transform:translateX(28%);opacity:0;pointer-events:none}
+  .scr.off{display:none}
+  .noanim{transition:none!important}
+
+  /* שאלות */
+  .q{flex:1;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .qTop{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin-bottom:18px}
+  .back{width:42px;height:42px;border-radius:50%;background:var(--l1);display:grid;place-items:center}
+  .back svg{width:20px;height:20px}
+  .dots{display:flex;gap:6px;margin-inline-start:auto}
+  .dots i{width:22px;height:5px;border-radius:3px;background:var(--l3)}
+  .dots i.on{background:var(--ink)}
+  .q h1{font-size:34px;line-height:1.1;font-weight:800;margin-bottom:6px;letter-spacing:-.5px}
+  .q .sub{color:var(--sec);font-size:15px;margin-bottom:22px;line-height:1.4}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:center;gap:14px;text-align:start;background:var(--card);border-radius:22px;padding:18px;min-height:78px;transition:transform .12s}
+  .opt:active{transform:scale(.98)}
+  .opt b{display:block;font-size:22px;font-weight:700}
+  .opt small{display:block;color:var(--sec);font-size:14px;margin-top:2px}
+  .opt .ic{width:48px;height:48px;border-radius:15px;background:var(--l1);display:grid;place-items:center;flex:none;font-weight:800;font-size:19px}
+  .opt .ic svg{width:24px;height:24px}
+  .opt.tall{min-height:112px}
+  .opt.lime{background:var(--lime)}
+  .opt.lime .ic{background:rgba(15,59,44,.12)}
+  .opt.cur{box-shadow:inset 0 0 0 2.5px var(--ink)}
+  .opt .chk{margin-inline-start:auto;font-size:13px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:3px 10px;flex:none}
+  .teams{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .teams button{height:60px;border-radius:16px;background:var(--card);font-size:21px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .teams button small{font-size:11px;font-weight:500;color:var(--sec);margin-top:3px}
+  .teams button.cur{background:var(--ink);color:#fff}
+  .teams button.cur small{color:#cfe0d6}
+  .allT{margin-top:12px;height:52px;border-radius:999px;background:var(--l1);font-weight:600;font-size:16px;width:100%}
+  .allT.cur{background:var(--ink);color:#fff}
+  .hint{margin-top:auto;font-size:13px;color:var(--sec);padding-top:16px;line-height:1.5}
+  .loading{color:var(--sec);font-size:15px;padding:20px 4px;grid-column:1/-1}
+
+  /* כניסה */
+  .brand{display:flex;align-items:center;gap:14px;margin:8px 0 26px}
+  .brand img{width:58px;height:58px;border-radius:14px;object-fit:contain}
+  .brand .sub{margin:2px 0 0}
+  #codeIn{width:100%;border:0;outline:none;background:var(--card);border-radius:18px;padding:16px;font-size:22px;text-align:center;letter-spacing:2px;margin:8px 0 12px}
+  #codeIn:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+  .primary{display:block;width:100%;height:58px;border-radius:999px;background:var(--ink);color:#fff;font-size:18px;font-weight:700}
+  .primary:disabled{background:var(--l2);color:var(--sec)}
+  #loginMsg{font-size:15px;color:var(--sec)}
+  #loginMsg.bad{color:var(--bad)}
+  #install{background:var(--card);border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.5;margin-top:18px}
+  #install button{margin-top:10px;height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600}
+
+  /* האפליקציה */
+  .bar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;position:relative;z-index:3}
+  .ctx{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:999px;padding:9px 15px 9px 12px;font-weight:600;font-size:15px;flex:none;max-width:82%;white-space:nowrap;overflow:hidden}
+  .ctx svg{width:17px;height:17px;flex:none;opacity:.85}
+  .ctx span{overflow:hidden;text-overflow:ellipsis}
+  #shStatus{flex:1;min-width:0;font-size:12px;color:var(--sec);text-align:end;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #shStatus.warn{color:var(--warn)}
+  .frames{flex:1;position:relative}
+  .frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s var(--ease),transform .25s var(--ease),visibility 0s .25s}
+  .frames iframe.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .25s var(--ease),visibility 0s}
+  .tabs{position:absolute;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:70px;background:var(--card);border-radius:24px;display:flex;padding:7px;gap:6px;
+    box-shadow:0 8px 26px rgba(15,59,44,.14);z-index:4;transition:transform .34s var(--ease)}
+  .tabs button{flex:1;position:relative;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--sec);transition:background .25s,color .25s}
+  .tabs button svg{width:24px;height:24px}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .tabs .n{position:absolute;top:5px;inset-inline-end:calc(50% - 28px);background:var(--lime);color:var(--ink);font-size:11px;font-weight:700;border-radius:999px;min-width:18px;padding:0 5px;line-height:18px}
+  /* כשנפתח גיליון בתוך הדף: הסרגל יורד, ושורת ההקשר מתעמעמת */
+  #sApp.sheet .tabs{transform:translateY(calc(100% + 40px))}
+  #topDim{position:absolute;inset:0;background:rgba(10,30,20,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
+  #sApp.sheet #topDim{opacity:1;pointer-events:auto}
+
+  /* גיליון ההגדרות */
+  #dim{position:absolute;inset:0;background:rgba(10,30,20,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+  #dim.on{opacity:1;pointer-events:auto}
+  #set{position:absolute;inset-inline:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .34s var(--ease);z-index:11;max-height:90%;overflow:auto}
+  #set.on{transform:none}
+  .grab{width:42px;height:5px;border-radius:3px;background:var(--l3);margin:0 auto 14px}
+  #set h3{font-size:26px;font-weight:800}
+  #set .s{color:var(--sec);font-size:14px;margin:4px 0 12px}
+  .list{background:var(--bg);border-radius:20px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);width:100%;text-align:start;font-size:17px}
+  .row:last-child{border-bottom:0}
+  .row:active{background:var(--l1)}
+  .row b{font-weight:600}
+  .row .end{margin-inline-start:auto;color:var(--sec);font-size:15px}
+  .row.danger{color:var(--bad)}
+  #toast{position:absolute;inset-inline:24px;bottom:calc(100px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;text-align:center;padding:12px;border-radius:16px;font-weight:600;font-size:15px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:20}
+  #toast.on{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.scr,#set,.tabs,.frames iframe{transition:none!important}}
 </style>
 <script src="app.js"></script>
 </head>
 <body>
-<div id="app">
-  <div class="pad" id="head">
-    <div class="top" id="brand">
-      <div class="logo"><img data-logo alt=""></div>
-      <div>
-        <h1 id="title">טיימר ריצה</h1>
-        <div class="sub" id="sub">כניסה בקוד גישה</div>
+<div id="root">
+
+  <!-- כניסה בקוד -->
+  <section class="scr off" id="sLogin">
+    <div class="q">
+      <div class="brand"><img data-logo alt=""><div><h1 id="title">טיימר ריצה</h1><p class="sub">כניסה בקוד גישה</p></div></div>
+      <p id="loginMsg">הקלידו את קוד הגישה שקיבלתם</p>
+      <input id="codeIn" type="password" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="קוד גישה" dir="ltr">
+      <button class="primary" id="loginBtn" disabled>כניסה</button>
+      <div class="hidden" id="install"></div>
+    </div>
+  </section>
+
+  <!-- 1. מהרשימה -->
+  <section class="scr off" id="sBat">
+    <div class="q">
+      <div class="qTop"><button class="back hidden" data-back aria-label="חזרה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots"></div></div>
+      <h1 id="batQ">בוחרים מהרשימה</h1>
+      <p class="sub">אפשר להחליף אחר כך מהכפתור למעלה</p>
+      <div class="opts" id="batOpts"></div>
+    </div>
+  </section>
+
+  <!-- 2. סוג המדידה -->
+  <section class="scr off" id="sMode">
+    <div class="q">
+      <div class="qTop"><button class="back" data-back aria-label="חזרה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots"></div></div>
+      <h1 id="modeQ">איזו מדידה היום?</h1>
+      <p class="sub">הבחירה חלה על כל הטלפונים</p>
+      <div class="opts">
+        <button class="opt tall" data-mode="סף"><span class="ic">1</span><span><b>סף</b><small>תחילת ההכשרה</small></span></button>
+        <button class="opt tall" data-mode="אמצע וסוף"><span class="ic">2</span><span><b>אמצע וסוף</b><small>ספים גבוהים יותר, ויש גם מצטיין</small></span></button>
+      </div>
+      <p class="hint" id="modeHint"></p>
+    </div>
+  </section>
+
+  <!-- 3. תפקיד -->
+  <section class="scr off" id="sRole">
+    <div class="q">
+      <div class="qTop"><button class="back" data-back aria-label="חזרה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots"></div></div>
+      <h1>מה התפקיד שלך?</h1>
+      <p class="sub">כל תפקיד רואה רק את מה שהוא צריך</p>
+      <div class="opts">
+        <button class="opt tall lime" data-role="timer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg></span><span><b id="roleTimer">מדידת זמנים</b><small>זינוק, טיימר ומספרי סיום</small></span></button>
+        <button class="opt tall" data-role="cmd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M16 16l2 2 4-4"/></svg></span><span><b id="roleCmd">רישום ותחנות</b><small>תחנות ורישום של הצוות שלך</small></span></button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="hidden" id="install"></div>
-
-  <div class="hidden" id="login">
-    <p id="loginMsg">הקלד את קוד הגישה שקיבלת</p>
-    <input id="codeIn" type="password" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="קוד גישה" dir="ltr">
-    <button class="wide" id="loginBtn" disabled>כניסה</button>
-  </div>
-
-  <div id="pickWrap" class="hidden">
-    <div class="lanes" id="bats"></div>
-  </div>
-
-  <div id="goWrap" class="hidden" style="flex:1;display:flex;flex-direction:column">
-    <div class="pad">
-      <div class="bar"><span class="pill" id="unitName"></span><button class="linkBtn" id="change">החלפה</button></div>
-      <h1>מה עושים עכשיו?</h1>
-      <div id="stat"></div>
+  <!-- 4. צוות -->
+  <section class="scr off" id="sTeam">
+    <div class="q">
+      <div class="qTop"><button class="back" data-back aria-label="חזרה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots"></div></div>
+      <h1>איזה צוות?</h1>
+      <p class="sub">תראו רק את השמות של הצוות, מתוך מאגר השמות</p>
+      <div class="teams" id="teamGrid"><div class="loading">טוען...</div></div>
+      <button class="allT" data-team="">כל הצוותים</button>
     </div>
-    <div class="lanes">
-      <a id="timerLink" href="timer.html"><i>1</i><div><b>טיימר</b><small>זינוקים וסיומים</small></div></a>
-      <a id="namesLink" href="names.html"><i>2</i><div><b>רישום</b><small>מספר ושם בסיום</small></div></a>
-      <a id="stationsLink" href="names.html#station"><i>3</i><div><b>תחנות</b><small>תוצאות לפי שם, גם לפני הריצה</small></div></a>
+  </section>
+
+  <!-- האפליקציה -->
+  <section class="scr off" id="sApp">
+    <div class="bar">
+      <button class="ctx" id="ctx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="ctxTxt"></span></button>
+      <span id="shStatus"></span>
+      <div id="topDim"></div>
     </div>
-    <div class="foot"><button class="linkBtn" id="logout">יציאה (כניסה בקוד אחר)</button></div>
-  </div>
+    <div class="frames" id="frames"></div>
+    <nav class="tabs" id="tabs"></nav>
+  </section>
+
+  <div id="dim"></div>
+  <div id="set"></div>
+  <div id="toast"></div>
 </div>
+
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var params = new URLSearchParams(location.search);
   var MSG = {
-    bad_code: 'הקוד לא נכון, או שהוחלף. הקלד את הקוד העדכני.',
+    bad_code: 'הקוד לא נכון, או שהוחלף. הקלידו את הקוד העדכני.',
     no_code: 'הגישה סגורה כרגע.',
-    bad_battalion: 'הבחירה כבר לא קיימת. היכנס מחדש.',
-    locked: 'יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.'
+    bad_battalion: 'הבחירה כבר לא קיימת. היכנסו מחדש.',
+    locked: 'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות.'
   };
+  var SETKEY = 'rtSetup', STALE = 12 * 3600 * 1000;
+  function esc(t) { return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { $('toast').classList.remove('on'); }, 2200); }
 
-  // אחרי כניסה: רשימת הקבוצות מהשרת. אחרי בחירה: שלושה מסלולים (טיימר, רישום, תחנות) ושורת מצב.
-  function unitOf(x) { return x.labels && x.labels.unit || x.name; }
-  function showPick() {
-    var s = APP.session, cur = null, html = '';
-    (s.battalions || []).forEach(function (x) {
-      if (x.b === s.b) cur = x;
-      html += '<button data-b="' + x.b + '"><div><b>' + esc(unitOf(x)) + '</b></div></button>';
+  /* ---------- מה נבחר: נשמר בטלפון ---------- */
+
+  var setup = {};
+  try { setup = JSON.parse(localStorage.getItem(SETKEY) || '{}') || {}; } catch (e) {}
+  function saveSetup() { try { localStorage.setItem(SETKEY, JSON.stringify(setup)); } catch (e) {} }
+  function cur() { var s = APP.session; return s && s.battalions ? s.battalions.filter(function (x) { return x.b === s.b; })[0] || null : null; }
+  function L() { var c = cur(); return (c && c.labels) || {}; }
+  function hasMode() { var c = cur(); return !!c && c.kind !== 'tracks'; }
+
+  // השלב הבא שחסר
+  function nextStep() {
+    if (!APP.session) return 'sLogin';
+    if (!cur() || setup.fresh === false) return 'sBat';
+    if (hasMode() && setup.modeB !== APP.session.b) return 'sMode';
+    if (setup.role !== 'timer' && setup.role !== 'cmd') return 'sRole';
+    if (setup.role === 'cmd' && setup.teamB !== APP.session.b) return 'sTeam';
+    return 'sApp';
+  }
+
+  /* ---------- ערימת המסכים ---------- */
+
+  var stack = [];
+  var ALL = ['sLogin', 'sBat', 'sMode', 'sRole', 'sTeam', 'sApp'];
+  function prep(id) { if (id === 'sBat') drawBat(); if (id === 'sMode') drawMode(); if (id === 'sRole') drawRole(); if (id === 'sTeam') drawTeam(); if (id === 'sApp') enterApp(); }
+  function base(id) {
+    ALL.forEach(function (k) { var el = $(k); el.classList.add('noanim', 'off'); el.classList.remove('wait', 'gone'); });
+    stack = [id];
+    prep(id);
+    $(id).classList.remove('off'); void $(id).offsetWidth;
+    ALL.forEach(function (k) { $(k).classList.remove('noanim'); });
+    dots();
+  }
+  function go(id) {
+    var from = $(stack[stack.length - 1]), to = $(id);
+    stack.push(id);
+    prep(id);
+    if (from === to) { dots(); return; }
+    to.classList.add('noanim'); to.classList.remove('off', 'gone'); to.classList.add('wait'); void to.offsetWidth; to.classList.remove('noanim');
+    to.classList.remove('wait'); from.classList.add('gone');
+    setTimeout(function () { if (from.classList.contains('gone')) from.classList.add('off'); }, 420);
+    dots();
+    try { history.pushState({ d: stack.length }, ''); } catch (e) {}
+  }
+  function back() {
+    if (stack.length < 2) return false;
+    var now = $(stack.pop()), prev = $(stack[stack.length - 1]);
+    if (stack[stack.length - 1] === 'sApp') enterApp();
+    prev.classList.add('noanim'); prev.classList.remove('off'); prev.classList.add('gone'); void prev.offsetWidth; prev.classList.remove('noanim');
+    prev.classList.remove('gone'); now.classList.add('wait');
+    setTimeout(function () { if (now.classList.contains('wait')) now.classList.add('off'); }, 420);
+    dots();
+    return true;
+  }
+  // אחרי כל תשובה: למסך הבא שחסר. מההגדרות חוזרים ישר לאפליקציה כשאין עוד מה לשאול.
+  function advance() {
+    var n = nextStep();
+    if (n === 'sApp') { setup.at = Date.now(); saveSetup(); }
+    go(n);
+  }
+  function dots() {
+    var steps = ['sBat'].concat(hasMode() || !cur() ? ['sMode'] : [], ['sRole'], setup.role === 'cmd' ? ['sTeam'] : []);
+    [].forEach.call(document.querySelectorAll('.dots'), function (d) {
+      var at = steps.indexOf(d.closest('.scr').id);
+      d.innerHTML = steps.map(function (s, i) { return '<i' + (i <= at ? ' class="on"' : '') + '></i>'; }).join('');
     });
-    $('login').classList.add('hidden');
-    $('head').classList.toggle('hidden', !!cur);
-    $('pickWrap').classList.toggle('hidden', !!cur);
-    $('goWrap').classList.toggle('hidden', !cur);
-    if (!cur) {
-      $('title').textContent = s.title || 'טיימר ריצה';
-      $('sub').textContent = 'בחר מהרשימה';
-      if (s.logo) document.querySelector('img[data-logo]').src = s.logo;
-      $('bats').innerHTML = html;
+    [].forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.classList.toggle('hidden', stack.length < 2); });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) history.back(); });
+
+  // כפתור החזרה של הטלפון: סוגר גיליון פתוח, או חוזר שאלה אחורה
+  window.addEventListener('popstate', function () {
+    if (stack[stack.length - 1] === 'sApp') {
+      if (!closeSet()) { var n = namesWin(); if (n && n.NAMES) n.NAMES.closeSheet(); }
+      try { history.pushState({ app: 1 }, ''); } catch (e) {}
       return;
     }
-    $('unitName').textContent = unitOf(cur);
-    loadStat();
+    back();
+  });
+
+  /* ---------- שאלות ---------- */
+
+  function drawBat() {
+    var s = APP.session;
+    $('batQ').textContent = s.ask || 'בוחרים מהרשימה';
+    $('batOpts').innerHTML = (s.battalions || []).map(function (x) {
+      var on = x.b === s.b;
+      return '<button class="opt' + (on ? ' cur' : '') + '" data-b="' + esc(x.b) + '"><span class="ic">' + esc(x.name.charAt(0)) + '</span><span><b>' + esc(x.name) + '</b>' +
+        (x.labels && x.labels.kindText ? '<small>' + esc(x.labels.kindText) + '</small>' : '') + '</span>' + (on ? '<span class="chk">נבחר</span>' : '') + '</button>';
+    }).join('');
   }
-  // כמה סיימו וכמה ממתינים לריצה (ברקע, ואם אין קליטה פשוט לא מוצג)
-  var statFor = '';
-  function loadStat() {
-    var b = APP.session.b;
-    if (statFor !== b) $('stat').textContent = '';
-    statFor = b;
+  $('batOpts').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-b]'); if (!b) return;
+    var v = b.getAttribute('data-b');
+    if (v !== APP.session.b) { APP.choose(v); dropFrames(); setup.teamB = ''; }
+    setup.modeB = ''; setup.fresh = true; saveSetup();
+    advance();
+  });
+
+  var shownMode = '';
+  function drawMode() {
+    var l = L();
+    $('modeQ').textContent = l.modeQ || 'איזו מדידה היום?';
+    var mark = function () {
+      [].forEach.call(document.querySelectorAll('[data-mode]'), function (b) { b.classList.toggle('cur', b.getAttribute('data-mode') === shownMode); });
+      $('modeHint').textContent = shownMode ? 'נקבע כרגע: ' + shownMode + '. בחירה אחרת תשנה את זה לכל הטלפונים.' : '';
+    };
+    shownMode = setup.modeValB === APP.session.b ? setup.modeVal || '' : ''; mark();
     APP.call('getStateB', []).then(function (st) {
-      if (APP.session.b !== b || !st) return;
-      var pend = (st.entries || []).filter(function (e) { return e[0] < 0; }).length;
-      var parts = [];
-      if (st.timed) parts.push('<b>' + st.timed + '</b> סיימו');
-      parts.push('<b>' + ((st.entries || []).length - pend) + '</b> רשומים');
-      if (pend) parts.push('<b>' + pend + '</b> ממתינים לריצה');
-      $('stat').innerHTML = parts.join(' · ');
+      if (st && st.th && st.th.mode) { shownMode = st.th.mode; setup.modeVal = shownMode; setup.modeValB = APP.session.b; saveSetup(); mark(); }
     }, function () {});
   }
-  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  [].forEach.call(document.querySelectorAll('[data-mode]'), function (b) {
+    b.addEventListener('click', function () {
+      var m = b.getAttribute('data-mode'), bat = APP.session.b;
+      var done = function () { setup.modeB = bat; setup.modeVal = m; setup.modeValB = bat; saveSetup(); advance(); };
+      if (m === shownMode) { done(); return; }
+      if (shownMode && !confirm('לעבור ל' + m + '? הספים ישתנו בכל הטלפונים.')) return;
+      b.style.opacity = .6;
+      APP.call('setModeB', [m]).then(function (r) {
+        b.style.opacity = '';
+        if (!r || !r.ok) { toast('לא השתנה'); return; }
+        shownMode = m; reloadNames(); toast('נקבע: ' + m); done();
+      }, function () { b.style.opacity = ''; toast('אין חיבור, לא השתנה. נסו שוב'); });
+    });
+  });
+
+  function drawRole() {
+    var l = L();
+    $('roleTimer').textContent = l.roleTimer || 'מדידת זמנים';
+    $('roleCmd').textContent = l.roleCmd || 'רישום ותחנות';
+    var r = setup.role || setup.lastRole;
+    [].forEach.call(document.querySelectorAll('[data-role]'), function (b) { b.classList.toggle('cur', b.getAttribute('data-role') === r); });
+  }
+  [].forEach.call(document.querySelectorAll('[data-role]'), function (b) {
+    b.addEventListener('click', function () { setup.role = setup.lastRole = b.getAttribute('data-role'); saveSetup(); advance(); });
+  });
+
+  function teamKey() { return 'rtTeams_' + APP.session.b; }
+  function drawTeam() {
+    var mine = setup.teamBat === APP.session.b;
+    var paint = function (teams) {
+      var nums = Object.keys(teams || {}).sort(function (a, b) { return Number(a) - Number(b) || a.localeCompare(b); });
+      $('teamGrid').innerHTML = nums.length ? nums.map(function (t) {
+        return '<button data-team="' + esc(t) + '"' + (mine && setup.team === t ? ' class="cur"' : '') + '>' + esc(t) + '<small>' + esc(teams[t]) + '</small></button>';
+      }).join('') : '<div class="loading">אין רשימת צוותים. אפשר לבחור "כל הצוותים".</div>';
+      document.querySelector('.allT').classList.toggle('cur', mine && !setup.team);
+    };
+    var cached = null; try { cached = JSON.parse(localStorage.getItem(teamKey()) || 'null'); } catch (e) {}
+    if (cached) paint(cached); else $('teamGrid').innerHTML = '<div class="loading">טוען...</div>';
+    APP.call('getInitB', []).then(function (r) {
+      if (!r) return;
+      try { localStorage.setItem(teamKey(), JSON.stringify(r.teams || {})); } catch (e) {}
+      paint(r.teams || {});
+    }, function () { if (!cached) $('teamGrid').innerHTML = '<div class="loading">אין חיבור. אפשר לבחור "כל הצוותים".</div>'; });
+  }
+  $('sTeam').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-team]'); if (!b) return;
+    setup.team = b.getAttribute('data-team'); setup.teamB = setup.teamBat = APP.session.b; saveSetup();
+    var n = namesWin(); if (n && n.NAMES) n.NAMES.setTeam(setup.team);
+    advance();
+  });
+
+  /* ---------- האפליקציה: לשוניות ומסגרות ---------- */
+
+  var IC = {
+    timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+    st: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 15h3l2-6 4 10 2-4h5"/></svg>',
+    reg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2 2 4-4"/></svg>',
+    team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="8" r="2.4"/><path d="M16 13.5c2.3 0 4 1.2 4.6 3.8"/></svg>'
+  };
+  // לכל תפקיד שלוש לשוניות: [מזהה, שם, אייקון, מסגרת, תצוגה בתוך הדף, מונה]
+  function tabsFor() {
+    if (setup.role === 'timer') return [['timer', 'טיימר', IC.timer, 'timer', '', ''], ['fin', 'סיומים', IC.list, 'names', 'fin', 'noName'], ['res', 'תוצאות', IC.chart, 'names', 'res', '']];
+    return [['station', 'תחנות', IC.st, 'names', 'station', ''], ['reg', 'רישום', IC.reg, 'names', 'reg', 'noNum'], ['team', setup.team ? 'הצוות שלי' : 'טבלה', IC.team, 'names', 'team', '']];
+  }
+  var tab = '', counts = {}, frames = {};
+  function enterApp() {
+    var t = tabsFor();
+    if (!t.some(function (x) { return x[0] === tab; })) tab = t[0][0];
+    if (setup.role !== 'timer' && frames.timer) { frames.timer.remove(); delete frames.timer; }
+    drawCtx(); drawTabs(); showTab(tab, true);
+  }
+  function drawCtx() {
+    var c = cur(), l = L(), p = [c ? c.name : ''];
+    if (hasMode() && setup.modeValB === APP.session.b && setup.modeVal) p.push(setup.modeVal);
+    p.push(setup.role === 'timer' ? (l.roleTimer || 'זמנים') : (setup.team ? 'צוות ' + setup.team : 'כל הצוותים'));
+    $('ctxTxt').textContent = p.join(' · ');
+  }
+  function drawTabs() {
+    $('tabs').innerHTML = tabsFor().map(function (t) {
+      var n = t[5] && counts[t[5]] ? '<span class="n">' + counts[t[5]] + '</span>' : '';
+      return '<button data-tab="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : '') + '>' + t[2] + '<span>' + t[1] + '</span>' + n + '</button>';
+    }).join('');
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) showTab(b.getAttribute('data-tab')); });
+  function frame(kind, view) {
+    if (frames[kind]) return frames[kind];
+    var f = document.createElement('iframe');
+    f.setAttribute('allow', 'screen-wake-lock; web-share; clipboard-write');
+    f.src = kind === 'timer' ? 'timer.html' : 'names.html#' + (view || 'reg');
+    f.title = kind;
+    $('frames').appendChild(f); frames[kind] = f;
+    return f;
+  }
+  function namesWin() { try { return frames.names ? frames.names.contentWindow : null; } catch (e) { return null; } }
+  function whenNames(fn) {
+    var f = frame('names'), w = namesWin();
+    if (w && w.NAMES) { fn(w.NAMES); return; }
+    f.addEventListener('load', function once() { f.removeEventListener('load', once); var ww = namesWin(); if (ww && ww.NAMES) fn(ww.NAMES); });
+  }
+  function showTab(id) {
+    var t = tabsFor().filter(function (x) { return x[0] === id; })[0]; if (!t) return;
+    tab = id; drawTabs();
+    var f = frame(t[3], t[4]);
+    for (var k in frames) frames[k].classList.toggle('on', frames[k] === f);
+    if (t[3] === 'names') whenNames(function (N) { if (tab === id) N.show(t[4]); });
+    else { $('shStatus').textContent = ''; }
+  }
+  function dropFrames() { for (var k in frames) frames[k].remove(); frames = {}; counts = {}; }
+  function reloadNames() { if (frames.names) { frames.names.remove(); delete frames.names; } }
+
+  // מה שהדפים במסגרות מבקשים מהמעטפת
+  window.SHELL = {
+    sheet: function (on) { $('sApp').classList.toggle('sheet', !!on); },
+    status: function (t, warn) { if (frames.names && frames.names.classList.contains('on')) { $('shStatus').textContent = t; $('shStatus').className = warn ? 'warn' : ''; } },
+    counts: function (c) { counts = c || {}; drawTabs(); },
+    tab: function (id) { showTab(id); },
+    denied: function (msg) { APP.logout(); location.replace('./?login=' + encodeURIComponent(msg || '')); }
+  };
+  $('topDim').addEventListener('click', function () { var n = namesWin(); if (n && n.NAMES) n.NAMES.closeSheet(); });
+
+  /* ---------- הגדרות (הכפתור הכהה למעלה) ---------- */
+
+  function openSet() {
+    var c = cur(), l = L(), rows = [['sBat', l.pickWord || 'בחירה', c ? c.name : '']];
+    if (hasMode()) rows.push(['sMode', 'סוג המדידה', setup.modeValB === APP.session.b ? setup.modeVal || '' : '']);
+    rows.push(['sRole', 'תפקיד', setup.role === 'timer' ? (l.roleTimer || 'מדידת זמנים') : (l.roleCmd || 'רישום ותחנות')]);
+    if (setup.role === 'cmd') rows.push(['sTeam', 'צוות', setup.team || 'כל הצוותים']);
+    $('set').innerHTML = '<div class="grab"></div><h3>הגדרות</h3><div class="s">משנים כאן בלי להתחיל מההתחלה</div><div class="list">' +
+      rows.map(function (r) { return '<button class="row" data-to="' + r[0] + '"><b>' + esc(r[1]) + '</b><span class="end">' + esc(r[2]) + ' ‹</span></button>'; }).join('') +
+      '<button class="row" data-x="export"><b>ייצוא לאקסל</b></button>' +
+      '<button class="row danger" data-x="reset"><b>איפוס למדידה הבאה</b></button>' +
+      '<button class="row" data-x="out"><b>יציאה</b><span class="end">כניסה בקוד אחר</span></button></div>';
+    $('dim').classList.add('on'); $('set').classList.add('on');
+  }
+  function closeSet() {
+    if (!$('set').classList.contains('on')) return false;
+    $('dim').classList.remove('on'); $('set').classList.remove('on'); return true;
+  }
+  $('ctx').addEventListener('click', openSet);
+  $('dim').addEventListener('click', closeSet);
+  $('set').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-to],[data-x]'); if (!b) return;
+    closeSet();
+    var x = b.getAttribute('data-x');
+    if (x === 'out') {
+      if (!confirm('לצאת במכשיר הזה? בכניסה הבאה צריך קוד גישה.')) return;
+      APP.logout(); dropFrames(); setup = {}; saveSetup(); showLogin(''); return;
+    }
+    if (x === 'export') {
+      // הייצוא בדף הרישום: מציגים אותו ופותחים שם את הגיליון
+      if (!frames.names || !frames.names.classList.contains('on')) showTab(setup.role === 'timer' ? 'res' : 'reg');
+      whenNames(function (N) { N.openExport(); });
+      return;
+    }
+    if (x === 'reset') { whenNames(function (N) { N.reset(); }); return; }
+    var to = b.getAttribute('data-to');
+    if (to === 'sMode') setup.modeB = '';
+    if (to === 'sTeam') setup.teamB = '';
+    if (to === 'sRole') { setup.lastRole = setup.role; setup.role = ''; }
+    saveSetup();
+    go(to);
+  });
+
+  /* ---------- כניסה ---------- */
+
   function showLogin(reason) {
-    $('title').textContent = 'טיימר ריצה'; $('sub').textContent = 'כניסה בקוד גישה';
-    document.querySelector('img[data-logo]').src = 'icons/icon-192.png';
-    $('goWrap').classList.add('hidden'); $('pickWrap').classList.add('hidden'); $('head').classList.remove('hidden'); $('login').classList.remove('hidden');
-    $('loginMsg').textContent = MSG[reason] || 'הקלד את קוד הגישה שקיבלת';
+    $('loginMsg').textContent = MSG[reason] || 'הקלידו את קוד הגישה שקיבלתם';
     $('loginMsg').className = MSG[reason] ? 'bad' : '';
     $('codeIn').value = ''; $('loginBtn').disabled = true;
+    var img = document.querySelector('img[data-logo]'); if (img) img.src = 'icons/icon-192.png';
+    base('sLogin');
   }
-
   function login() {
     var code = $('codeIn').value.trim(); if (!code) return;
     $('loginBtn').disabled = true; $('loginBtn').textContent = 'בודק...';
     APP.login(code).then(function () {
       $('loginBtn').textContent = 'כניסה';
-      history.replaceState(null, '', './'); showPick();
+      try { history.replaceState(null, '', './'); } catch (e) {}
+      setup.fresh = false; saveSetup();
+      go(nextStep());
+      // אחרי כניסה אין חזרה למסך הכניסה
+      stack = [stack[stack.length - 1]]; dots();
     }, function (e) {
       $('loginBtn').textContent = 'כניסה'; $('loginBtn').disabled = false;
       if (e.denied) showLogin(e.message);
       else { $('loginMsg').textContent = 'אין חיבור לשרת. בכניסה הראשונה צריך קליטה.'; $('loginMsg').className = 'bad'; }
     });
   }
-
   $('codeIn').addEventListener('input', function () { $('loginBtn').disabled = !$('codeIn').value.trim(); });
   $('codeIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
   $('loginBtn').addEventListener('click', login);
-  $('bats').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    APP.choose(b.getAttribute('data-b')); showPick();
-  });
-  $('change').addEventListener('click', function () { APP.choose(''); showPick(); });
-  $('logout').addEventListener('click', function () {
-    if (!confirm('לצאת במכשיר הזה? בכניסה הבאה צריך קוד גישה.')) return;
-    APP.logout(); showLogin('');
-  });
 
   // הסבר התקנה: באייפון דרך "שיתוף", באנדרואיד כפתור התקנה
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -194,19 +528,31 @@
     e.preventDefault();
     $('install').innerHTML = 'אפשר להתקין כאפליקציה בטלפון.<br><button id="installBtn">התקנה</button>';
     $('install').classList.remove('hidden');
-    $('installBtn').addEventListener('click', function () {
-      e.prompt(); e.userChoice.then(function () { $('install').classList.add('hidden'); });
-    });
+    $('installBtn').addEventListener('click', function () { e.prompt(); e.userChoice.then(function () { $('install').classList.add('hidden'); }); });
   });
 
-  // מי שכבר נכנס ממשיך ישר (גם בלי קליטה). ברקע מתעדכנת רשימת הקבוצות, ואם הקוד הוחלף חוזרים לכניסה.
-  if (APP.session && !params.get('login')) {
-    showPick();
-    APP.refresh().then(showPick, function (e) {
-      if (e.denied && e.message !== 'locked') { APP.logout(); showLogin(e.message); }
-    });
+  /* ---------- פתיחה ---------- */
+
+  // מי שכבר בפנים ממשיך ישר, גם בלי קליטה. אחרי 12 שעות בלי שימוש שואלים שוב, והבחירות הקודמות מסומנות.
+  function start() {
+    if (setup.at && Date.now() - setup.at > STALE) { setup.fresh = false; setup.modeB = ''; setup.teamB = ''; if (setup.role) setup.lastRole = setup.role; setup.role = ''; saveSetup(); }
+    var n = nextStep();
+    base(n);
+    if (n === 'sApp') { setup.at = Date.now(); saveSetup(); }
+    try { history.pushState({ app: 1 }, ''); } catch (e) {}
   }
-  else { if (params.get('login')) APP.logout(); showLogin(params.get('login')); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && stack[stack.length - 1] === 'sApp') { setup.at = Date.now(); saveSetup(); } });
+
+  if (APP.session && !params.get('login')) {
+    start();
+    APP.refresh().then(function () {
+      if (!cur()) base(nextStep());
+      else if (stack.length === 1 && stack[0] === 'sBat') drawBat();
+    }, function (e) { if (e.denied && e.message !== 'locked') { APP.logout(); dropFrames(); showLogin(e.message); } });
+  } else {
+    if (params.get('login')) APP.logout();
+    showLogin(params.get('login'));
+  }
 </script>
 </body>
 </html>

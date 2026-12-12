@@ -18,307 +18,211 @@
 <link rel="icon" href="icons/icon-192.png">
 <title>רישום שמות</title>
 <style>
-  :root{color-scheme:light;--bg:#f4f6f2;--card:#fff;--line:#dde4de;--tx:#0f3b2c;--sec:#4d6358;--fill:#e5ebe5;--seg:#dbe4dc;--blue:#0f3b2c;--ink:#0f3b2c;--lime:#c4f03a;--halo:#e8f8b8;
-    --greenTx:#0b7a35;--greenBg:#dff3e6;--exTx:#1450c8;--exBg:#dbe6fb;--red:#d1241b;--redBg:#fbe0dd;--warn:#9a4a00;--warnBg:#fff1db}
+  :root{color-scheme:light;--bg:#f4f6f2;--card:#fff;--line:#dde4de;--tx:#0f3b2c;--ink:#0f3b2c;--sec:#4d6358;--l1:#e5ebe5;--l2:#dbe4dc;--l3:#d0dcd2;--lime:#c4f03a;--halo:#e8f8b8;
+    --ok:#0b7a35;--okBg:#dff3e6;--ex:#1450c8;--exBg:#dbe6fb;--bad:#d1241b;--badBg:#fbe0dd;--warn:#9a4a00;--warnBg:#fff1db;--ease:cubic-bezier(.2,.8,.2,1)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;font-size:17px;touch-action:manipulation}
-  #app{max-width:560px;margin:0 auto;padding:10px 16px 40px}
-  .top{display:flex;align-items:center;gap:12px;margin:4px 4px 12px}
-  .logo{width:46px;height:46px;flex:none}
-  .logo img{width:100%;height:100%;object-fit:contain;display:block}
-  .top h1{font-size:28px;font-weight:700;letter-spacing:-0.4px;margin:0;line-height:1.1}
-  #status{font-size:14px;color:var(--sec);min-height:17px;margin-top:2px}
-  #status.warn{color:var(--warn)}
-  .sh{font-size:14px;font-weight:600;color:var(--sec);margin:0 16px 6px}
-  .card{background:var(--card);border-radius:16px;margin-bottom:14px}
-  #missing{background:var(--warnBg);color:var(--warn);padding:10px 14px;font-size:15px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  #missing button{border:0;border-radius:999px;background:var(--card);color:var(--warn);font:inherit;font-size:15px;font-weight:600;padding:4px 12px}
-  #form{padding:12px}
-  #editBar{font-size:15px;font-weight:600;color:var(--blue);margin:2px 4px 10px}
-  .numRow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  input{font:inherit;color:var(--tx);border:0;outline:none;background:var(--fill);border-radius:12px;padding:12px 14px;width:100%}
+  html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Rubik,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;touch-action:manipulation}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+  input{font:inherit;color:var(--tx);border:0;outline:none;background:var(--l1);border-radius:16px;padding:13px 16px;width:100%}
   input::placeholder{color:var(--sec)}
-  #num{width:120px;flex:none;font-size:30px;font-weight:700;text-align:center;padding:8px;font-variant-numeric:tabular-nums}
-  #nextBtn{border:0;border-radius:999px;background:var(--fill);color:var(--blue);font:inherit;font-size:15px;font-weight:500;padding:9px 14px}
-  .note{font-size:14px;color:var(--warn);margin:-4px 4px 10px}
-  .note.info{color:var(--blue)}
-  .field{position:relative;margin-bottom:10px}
-  #sug,.sugList{position:absolute;inset-inline:0;top:100%;margin-top:4px;background:var(--card);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:4;overflow:hidden}
-  #sug div,.sugList div{padding:11px 14px;border-bottom:.5px solid var(--line);font-size:16px}
-  #sug div:last-child,.sugList div:last-child{border-bottom:0}
-  #sug small,.sugList small{color:var(--sec);font-size:13px;margin-inline-start:8px}
-  .teamRow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  #team{width:120px;flex:none;text-align:center;font-weight:600}
-  #teamInfo{font-size:15px;color:var(--sec)}
-  #teamInfo.bad{color:var(--red)}
-  .seg{display:flex;background:var(--seg);border-radius:10px;padding:2px;margin-bottom:10px}
-  .seg button{flex:1;border:0;background:none;border-radius:8px;font:inherit;font-size:15px;font-weight:500;color:var(--tx);padding:8px 2px}
-  .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
-  button.wide{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:600;padding:14px;color:#fff;background:var(--blue);margin-top:2px}
-  button.wide:disabled{background:var(--fill);color:var(--sec)}
-  .rowBtns{display:flex;gap:10px;margin-top:8px}
-  .rowBtns button{flex:1;border:0;border-radius:12px;background:var(--fill);font:inherit;font-size:16px;padding:11px;color:var(--blue)}
-  .rowBtns button.del{color:var(--red)}
-  #q{margin-bottom:10px}
-  #list{padding:0 16px}
-  .li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--line);cursor:pointer}
-  .li:last-child{border-bottom:0}
-  .li.cur{background:var(--warnBg);margin:0 -16px;padding:11px 16px}
-  .badge{flex:none;min-width:44px;text-align:center;background:var(--greenBg);color:var(--greenTx);border-radius:999px;padding:5px 10px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-  .badge.pend{background:var(--warnBg);color:var(--warn);font-size:13px}
-  .li .n{font-size:17px}
-  .li .s{font-size:14px;color:var(--sec);margin-top:1px}
-  .li .e{margin-inline-start:auto;color:var(--blue);font-size:15px;flex:none}
-  .empty{color:var(--sec);text-align:center;padding:22px 6px;font-size:15px}
-  #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);border-radius:999px;padding:10px 18px;
-    font-size:15px;font-weight:600;z-index:9;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.2)}
-  .batLink{display:inline-block;font-size:13px;color:var(--blue);text-decoration:none;margin-top:2px}
-  .seg.wrap button{font-size:14px;line-height:1.2;padding:8px 4px}
-  .res{display:block;font-size:12px;font-weight:600;margin:4px 4px 0;min-height:15px}
-  .res.ok{color:var(--greenTx)}
-  .res.bad{color:var(--red)}
-  #exp{padding:12px}
-  #resetBtn{margin-inline-start:auto;align-self:flex-start;flex:none;border:0;border-radius:999px;background:var(--card);color:var(--red);font:inherit;font-size:14px;font-weight:600;padding:7px 13px;margin-top:4px}
-  #resetBtn:disabled{opacity:.5}
-  #expNote{margin:8px 4px 0}
-  #expNote.ok{color:var(--greenTx)}
-  #dlReady{display:block;width:100%;border:0;border-radius:12px;background:var(--greenBg);color:var(--greenTx);font:inherit;font-size:16px;font-weight:600;padding:12px;margin-top:8px}
-  #tabs{margin-bottom:10px}
-  #modeRow{display:flex;align-items:center;gap:10px;margin:0 4px 14px}
-  #modeRow span{font-size:14px;font-weight:600;color:var(--sec);flex:none}
-  #modeRow .seg{flex:1;margin:0}
-  #sNew{border-top:.5px solid var(--line);margin-top:4px;padding-top:12px}
-  #sNew .lbl{color:var(--tx);font-size:15px;font-weight:600}
-  #nTeam{width:120px;flex:none;text-align:center;font-weight:600}
-  #nTeamInfo{font-size:15px;color:var(--sec)}
-  .newBtn{display:block;border:0;border-radius:12px;background:var(--fill);color:var(--blue);font:inherit;font-size:16px;font-weight:600;padding:10px 14px;margin:6px 0 0}
-  #stCard{padding:12px}
-  .who{font-size:16px;line-height:1.3}
-  .who small{display:block;font-size:13px;color:var(--sec)}
-  .who.bad{color:var(--red)}
-  .lbl{display:block;font-size:13px;color:var(--sec);margin:4px 4px 6px}
-  .valRow{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-  #sName{font-size:20px;font-weight:600}
-  #stCard .who{margin:0 4px 10px;min-height:20px}
-  #sVal{width:120px;flex:none;font-size:30px;font-weight:700;text-align:center;padding:8px;font-variant-numeric:tabular-nums}
-  .res.big{font-size:18px;margin:0}
-  .chipsCard{padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px}
-  .chipsCard button{border:0;border-radius:999px;background:var(--fill);color:var(--tx);font:inherit;font-size:15px;font-weight:600;padding:5px 12px;font-variant-numeric:tabular-nums}
-  #sRecent{padding:0 16px}
-  .rc{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--line);font-size:15px}
-  .rc:last-child{border-bottom:0}
-  .rc b{min-width:32px;font-variant-numeric:tabular-nums}
-  .rc .v{margin-inline-start:auto;font-weight:600;font-variant-numeric:tabular-nums}
-  .rc .ok{color:var(--greenTx)} .rc .bad{color:var(--red)} .rc .ex{color:var(--exTx)}
-  .tblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  #tbl{border-collapse:collapse;width:100%;font-size:15px}
-  #tbl th{font-size:12px;font-weight:600;color:var(--sec);text-align:center;padding:10px 2px 6px;border-bottom:.5px solid var(--line);line-height:1.2}
-  #tbl td{border-bottom:.5px solid var(--line);padding:4px 2px;text-align:center;white-space:nowrap}
-  #tbl tr:last-child td{border-bottom:0}
-  #tbl .nm{position:sticky;right:0;background:var(--card);text-align:start;padding-inline:10px 6px;max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:15px}
-  #tbl .nm b{font-variant-numeric:tabular-nums;color:var(--sec);font-weight:600;margin-inline-end:6px}
-  #tbl input{width:52px;padding:8px 2px;border-radius:8px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
-  #tbl input.ok{background:var(--greenBg);color:var(--greenTx);font-weight:600}
-  #tbl input.bad{background:rgba(255,59,48,.14);color:var(--red);font-weight:600}
-  #tbl input.saving{opacity:.5}
-  #tq{margin-bottom:10px}
-  .hint{font-size:14px;color:var(--sec);margin:-4px 8px 14px}
+  input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+  #app{max-width:560px;margin:0 auto;padding:6px 18px 120px}
+  .hidden{display:none!important}
+  .view{animation:vin .26s var(--ease)}
+  @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2.h{font-size:30px;font-weight:800;margin:4px 0 2px;letter-spacing:-.4px}
+  .lead{color:var(--sec);font-size:14px;margin:0 0 14px;line-height:1.4}
+  .sh{font-size:13px;font-weight:700;color:var(--sec);margin:18px 4px 8px}
+  #status{font-size:13px;color:var(--sec);min-height:0;margin:0 4px 6px}
+  #status.warn{color:var(--warn)}
+  .search{margin-bottom:4px}
 
-  body{font-family:Rubik,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-  .top{margin:4px 2px 14px;align-items:flex-start}
-  .top .logo{display:none}
-  .top h1{font-size:30px;letter-spacing:-.02em}
-  .batLink{background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;margin:8px 0 2px}
-  #resetBtn{background:var(--redBg)}
-  .seg{background:none;padding:0;gap:8px;border-radius:0}
-  .seg button{background:var(--seg);border-radius:999px;padding:10px 4px;font-weight:500}
-  .seg button.on{background:var(--ink);color:#fff;box-shadow:none}
-  .seg.wrap{flex-wrap:wrap}
-  .seg.wrap button{flex:1 1 30%}
-  #tabs button{font-size:16px;padding:11px 4px}
-  .card{border-radius:20px}
-  input{background:var(--fill);border-radius:14px}
-  button.wide{border-radius:999px;background:var(--ink);padding:16px;font-size:18px}
-  button.wide:disabled{background:var(--seg);color:var(--sec)}
-  .rowBtns button{border-radius:999px;color:var(--ink);font-weight:500}
-  .badge{background:var(--halo);color:var(--ink)}
-  .li .e{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-  .li.cur{background:var(--halo)}
-  #nextBtn{background:var(--halo);color:var(--ink);font-weight:600}
-  .note.info{color:var(--exTx)}
-  .newBtn{background:var(--lime);color:var(--ink)}
-  #toast{background:var(--ink);color:#fff}
-  #sName{font-size:22px}
-  .valRow{justify-content:space-between}
-  #sVal{width:140px;font-size:40px}
-  .res.big{font-size:20px;font-weight:700;padding:8px 16px;border-radius:999px}
-  .res.big:empty{display:none}
-  .res.big.ok{background:var(--greenBg);color:var(--greenTx)}
-  .res.big.ex{background:var(--exBg);color:var(--exTx)}
-  .res.big.bad{background:var(--redBg);color:var(--red)}
-  .res.ex{color:var(--exTx)}
-  #sScale{position:relative;margin:4px 2px 22px}
-  #sScale .trk{display:flex;height:26px;border-radius:13px;overflow:hidden}
-  #sScale .trk i{display:block}
-  #sScale .z0{background:#f4cfcb}#sScale .z1{background:#c9ead5}#sScale .z2{background:#c9d8f5}
-  #sScale .mk{position:absolute;top:-8px;width:6px;height:42px;background:var(--ink);border-radius:3px;margin-inline-start:-3px}
-  #sScale .tk{display:flex;font-size:13px;margin-top:7px;color:var(--sec)}
+  .list{background:var(--card);border-radius:20px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);width:100%;text-align:start;min-height:60px}
+  .row:last-child{border-bottom:0}
+  .row:active{background:var(--l1)}
+  .row .nm{font-size:18px;font-weight:600;line-height:1.2}
+  .row .s{font-size:13px;color:var(--sec);margin-top:2px}
+  .row .end{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex:none}
+  .row .val{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .row .plus{color:var(--sec);font-size:26px;font-weight:300;line-height:1}
+  .row .edit{color:var(--sec);font-size:14px}
+  .empty{color:var(--sec);text-align:center;padding:22px 10px;font-size:15px}
+  .badge{min-width:46px;height:34px;border-radius:12px;background:var(--l1);display:grid;place-items:center;font-weight:700;padding:0 8px;flex:none;font-variant-numeric:tabular-nums}
+  .badge.no{background:var(--halo);font-size:13px}
+  .badge.pend{background:var(--warnBg);color:var(--warn);font-size:12px}
+  .pill{border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+  .pill.ok{background:var(--okBg);color:var(--ok)}
+  .pill.ex{background:var(--exBg);color:var(--ex)}
+  .pill.bad{background:var(--badBg);color:var(--bad)}
+  .pill.wait{background:var(--l1);color:var(--sec)}
+  .addRow{display:block;width:100%;margin-top:12px;height:52px;border-radius:999px;background:var(--l1);font-weight:600;font-size:16px}
+  .miss{background:var(--warnBg);border-radius:20px;padding:12px 14px;margin-bottom:12px}
+  .miss .t{font-size:13px;font-weight:700;color:var(--warn);margin-bottom:8px}
+  .miss .b{display:flex;gap:8px;flex-wrap:wrap}
+  .miss button{min-width:50px;height:42px;border-radius:14px;background:var(--card);color:var(--warn);font-weight:800;font-size:18px;padding:0 10px}
+  .prog{height:8px;background:var(--l2);border-radius:4px;overflow:hidden;margin:2px 0 6px}
+  .prog i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .4s var(--ease)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chips button{border-radius:999px;padding:9px 14px;background:var(--l1);font-weight:600;font-size:14px}
+  .chips button.on{background:var(--ink);color:#fff}
+
+  .tblWrap{background:var(--card);border-radius:20px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{font-size:12px;color:var(--sec);font-weight:600;text-align:center;padding:10px 6px;white-space:nowrap}
+  th.nm{text-align:start;padding-inline-start:14px}
+  td{border-top:1px solid var(--line);padding:6px;text-align:center}
+  td.nm{text-align:start;padding-inline-start:14px;font-weight:600;white-space:nowrap}
+  td.nm b{display:inline-block;min-width:30px;color:var(--sec);font-weight:600;font-size:13px}
+  td input{width:62px;padding:8px 4px;text-align:center;border-radius:10px;font-weight:600}
+  td input.ok{background:var(--okBg);color:var(--ok)}
+  td input.ex{background:var(--exBg);color:var(--ex)}
+  td input.bad{background:var(--badBg);color:var(--bad)}
+  td input.saving{opacity:.5}
+  .hint{font-size:13px;color:var(--sec);margin:6px 4px 10px}
+
+  .sum{background:var(--card);border-radius:20px;padding:6px 18px}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:16px}
+  .kv:first-child{border-top:0}
+  .kv b{font-size:20px}
+  .primary{display:block;width:100%;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;margin-top:16px}
+  .primary:disabled{background:var(--l2);color:var(--sec)}
+  .ghost{display:block;width:100%;height:48px;border-radius:999px;background:var(--l1);font-weight:600;margin-top:8px}
+  .ghost.danger{color:var(--bad);background:none}
+
+  #dim{position:fixed;inset:0;background:rgba(10,30,20,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+  #dim.on{opacity:1;pointer-events:auto}
+  #sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;background:var(--card);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));
+    transform:translateY(105%);transition:transform .34s var(--ease);max-height:88vh;overflow:auto;z-index:21}
+  #sheet.on{transform:none}
+  .grab{width:42px;height:5px;border-radius:3px;background:var(--l3);margin:0 auto 14px}
+  #sheet h3{font-size:26px;font-weight:800;margin:0;line-height:1.15}
+  #sheet .s{color:var(--sec);font-size:14px;margin:4px 0 14px}
+  .bigIn{height:80px;border-radius:20px;text-align:center;font-size:42px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bigIn::placeholder{font-size:22px;font-weight:500}
+  .seg{display:flex;gap:6px;background:var(--l1);padding:5px;border-radius:999px;margin-top:10px}
+  .seg button{flex:1;min-height:40px;border-radius:999px;font-weight:600;font-size:15px;padding:4px 6px;line-height:1.15}
+  .seg button.on{background:var(--ink);color:#fff}
+  .seg.wrap{flex-wrap:wrap;border-radius:20px}
+  .lbl{font-size:13px;font-weight:700;color:var(--sec);margin:14px 4px 0}
+  .note{font-size:14px;color:var(--warn);margin:8px 4px 0}
+  .note.info{color:var(--sec)}
+  .vrow{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:32px}
+  .pick .row{padding:12px 4px;min-height:54px}
+  .pick{max-height:44vh;overflow:auto;margin-top:10px}
+
+  #sScale{margin:14px 2px 0}
+  #sScale .trk{display:flex;height:12px;border-radius:6px;overflow:hidden}
+  #sScale .trk i{display:block;height:100%}
+  #sScale .z0{background:var(--badBg)} #sScale .z1{background:var(--okBg)} #sScale .z2{background:var(--exBg)}
+  #sScale{position:relative}
+  #sScale .mk{position:absolute;top:-6px;width:5px;height:24px;margin-inline-start:-2px;border-radius:3px;background:var(--ink);transition:inset-inline-start .25s var(--ease)}
+  #sScale .tk{display:flex;font-size:12px;color:var(--sec);margin-top:6px}
   #sScale .tk span{white-space:nowrap}
   #sScale .tk span:last-child{text-align:end}
-  #tbl input.ok{background:var(--greenBg)}
-  #tbl input.ex{background:var(--exBg);color:var(--exTx);font-weight:600}
-  #tbl input.bad{background:var(--redBg)}
-  .chipsCard button{background:var(--fill);color:var(--ink)}
-  .hidden{display:none !important}
+
+  #toast{position:fixed;inset-inline:24px;bottom:calc(104px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--ink);color:#fff;text-align:center;padding:12px 16px;border-radius:16px;font-weight:600;font-size:15px;
+    opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:30}
+  #toast.on{opacity:1;transform:none}
+  #toast.up{bottom:auto;top:10px}
+  @media (prefers-reduced-motion:reduce){.view,#sheet,#dim{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="app.css">
 <script src="app.js"></script>
 </head>
 <body class="names">
 <div id="app">
-  <div class="top">
-    <div class="logo"><img data-logo alt=""></div>
-    <div>
-      <h1>רישום שמות</h1>
-      <a class="batLink" id="batLink" href="./"></a>
-      <div id="status">טוען...</div>
-    </div>
-    <button id="resetBtn">↺ איפוס</button>
+  <div id="status"></div>
+
+  
+  <div id="vReg" class="hidden">
+    <h2 class="h">רישום</h2>
+    <p class="lead">לוחצים על שם ומקלידים את המספר שקיבל בסיום</p>
+    <div id="regMiss" class="miss hidden"></div>
+    <input id="regQ" class="search" type="search" placeholder="חיפוש שם או מספר" autocomplete="off">
+    <div class="sh" id="regNoT"></div><div class="list" id="regNo"></div>
+    <div class="sh" id="regYesT"></div><div class="list" id="regYes"></div>
+    <button class="addRow" data-add="reg">+ שם שלא ברשימה</button>
   </div>
 
-  <div class="seg" id="tabs"><button data-v="reg" class="on">רישום</button><button data-v="station">תחנה</button><button data-v="table">טבלה</button></div>
-  <div id="modeRow" class="hidden"><span>סוג מדידה</span><div class="seg" id="modeSeg"></div></div>
-
-  <div id="tabReg">
-  <div class="card hidden" id="missing"></div>
-
-  <div class="card" id="form">
-    <div id="editBar" class="hidden"></div>
-    <div class="numRow">
-      <input id="num" inputmode="numeric" pattern="[0-9]*" placeholder="מספר" autocomplete="off" maxlength="3">
-      <button id="nextBtn" class="hidden"></button>
-    </div>
-    <div class="note hidden" id="numNote"></div>
-    <div class="field">
-      <input id="name" placeholder="שם מלא" autocomplete="off" autocapitalize="off" enterkeyhint="next">
-      <div id="sug" class="hidden"></div>
-    </div>
-    <div class="note hidden" id="nameNote"></div>
-    <div class="teamRow">
-      <input id="team" inputmode="numeric" pattern="[0-9]*" placeholder="צוות" autocomplete="off" maxlength="2">
-      <div id="teamInfo"></div>
-    </div>
-    <div class="seg" id="gender"><button data-v="ב">בן</button><button data-v="נ">בת</button></div>
-    <div class="seg" id="mark"></div>
-    <div class="seg wrap hidden" id="track"></div>
-    <button class="wide" id="saveBtn" disabled>שמור</button>
-    <div class="rowBtns hidden" id="editBtns">
-      <button id="cancelBtn">ביטול</button>
-      <button id="delBtn" class="del">מחק רישום</button>
-    </div>
+  
+  <div id="vSt" class="hidden">
+    <h2 class="h" id="stTitle"></h2>
+    <p class="lead">לוחצים על שם ומקלידים תוצאה. אפשר גם לפני הריצה.</p>
+    <div class="chips hidden" id="stPick"></div>
+    <div class="prog"><i id="stBar"></i></div>
+    <p class="lead" id="stProg"></p>
+    <input id="stQ" class="search" type="search" placeholder="חיפוש שם או מספר" autocomplete="off">
+    <div class="list" id="stList" style="margin-top:10px"></div>
+    <button class="addRow" data-add="st">+ שם שלא ברשימה</button>
   </div>
 
-  <div class="sh" id="listTitle">רשומים</div>
-  <div class="seg" id="comp"></div>
-  <input id="q" type="search" placeholder="חיפוש לפי שם, מספר או צוות" autocomplete="off">
-  <div class="card" id="list"></div>
-
-  <div class="sh">ייצוא תוצאות לאקסל</div>
-  <div class="card" id="exp">
-    <input id="email" type="email" inputmode="email" placeholder="מייל לשליחה" autocomplete="email" autocapitalize="off" dir="ltr">
-    <div class="rowBtns">
-      <button id="mailBtn">שלח למייל</button>
-      <button id="dlBtn">הורד לטלפון</button>
-    </div>
-    <button id="dlReady" class="hidden"></button>
-    <div class="note hidden" id="expNote"></div>
+  
+  <div id="vTeam" class="hidden">
+    <h2 class="h" id="teamTitle"></h2>
+    <input id="tq" class="search" type="search" placeholder="חיפוש שם או מספר" autocomplete="off">
+    <div class="hint">לוחצים על תא, מקלידים ויוצאים. ירוק עובר, אדום נכשל.</div>
+    <div class="tblWrap"><table id="tbl"></table></div>
   </div>
 
+  
+  <div id="vFin" class="hidden">
+    <h2 class="h">סיומים</h2>
+    <p class="lead">כל מספר שקיבל זמן בטיימר. מספר בלי שם מסומן, ולוחצים כדי לרשום.</p>
+    <div id="finMiss" class="miss hidden"></div>
+    <div class="list" id="finList"></div>
   </div>
 
-  <div id="tabStation" class="hidden">
-    <div class="seg wrap" id="stPick"></div>
-    <div class="card" id="stCard">
-      <div class="field">
-        <input id="sName" placeholder="שם מלא" autocomplete="off" autocapitalize="off" enterkeyhint="next">
-        <div id="sSug" class="sugList hidden"></div>
-      </div>
-      <div class="who" id="sWho"></div>
-      <div id="sNew" class="hidden">
-        <label class="lbl">רישום חדש, לפני הריצה. המספר יתחבר כשיירשם בסיום.</label>
-        <div class="teamRow">
-          <input id="nTeam" inputmode="numeric" pattern="[0-9]*" placeholder="צוות" autocomplete="off" maxlength="2">
-          <div id="nTeamInfo"></div>
-        </div>
-        <div class="seg" id="nGender"><button data-v="ב">בן</button><button data-v="נ">בת</button></div>
-        <div class="seg wrap hidden" id="nTrack"></div>
-        <button class="wide" id="nSave" disabled>רשום והמשך לתוצאה</button>
-      </div>
-      <div class="note hidden" id="sNote"></div>
-      <label class="lbl" for="sVal" id="sLbl"></label>
-      <div class="valRow">
-        <input id="sVal" autocomplete="off">
-        <span class="res big" id="sRes"></span>
-      </div>
-      <div id="sScale" class="hidden"></div>
-      <button class="wide" id="sSave" disabled>שמור והבא</button>
-    </div>
-    <div class="sh" id="sMissTitle"></div>
-    <div class="card chipsCard hidden" id="sMiss"></div>
-    <div class="sh hidden" id="sRecentTitle">נרשמו עכשיו בטלפון הזה</div>
-    <div class="card hidden" id="sRecent"></div>
-  </div>
-
-  <div id="tabTable" class="hidden">
-    <input id="tq" type="search" placeholder="חיפוש לפי שם, מספר או צוות" autocomplete="off">
-    <div class="hint">לוחצים על תא, מקלידים, ויוצאים מהתא כדי לשמור. ירוק עובר, אדום נכשל.</div>
-    <div class="card tblWrap"><table id="tbl"></table></div>
+  
+  <div id="vRes" class="hidden">
+    <h2 class="h">תוצאות</h2>
+    <p class="lead">מצב הרישום. התוצאות המלאות מחושבות בגיליון.</p>
+    <div class="sum" id="resSum"></div>
+    <button class="primary" id="resExport">ייצוא לאקסל</button>
   </div>
 </div>
-<div id="toast" class="hidden"></div>
+<div id="dim"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
 
 <script>
-  window.onerror = function (m, src, line) {
-    var el = document.getElementById('status');
-    if (el) { el.textContent = 'שגיאה: ' + m + ' (שורה ' + line + ')'; el.className = 'warn'; }
-  };
+  window.onerror = function (m, src, line) { setStatus('שגיאה: ' + m + ' (שורה ' + line + ')', true); };
   var BAT = APP.bat, TRACKS = APP.kind === 'tracks';
   var SUF = '_' + BAT;
   var L = APP.labels;
-  var CKEY = 'rtNamesCompany' + SUF, EKEY = 'rtExportEmail';
+  var BAT_NAME = APP.batName;
+  var EKEY = 'rtExportEmail', SKEY2 = 'rtStation' + SUF;
+  var SHELL = null;
+  try { if (window.parent !== window && window.parent.SHELL) SHELL = window.parent.SHELL; } catch (e) {}
+  var SETUP = {};
+  try { SETUP = JSON.parse(localStorage.getItem('rtSetup') || '{}') || {}; } catch (e) {}
+  var MYTEAM = SETUP.team || '';
+
   var teams = {}, companies = [], roster = [], entries = [], timed = 0, tracks = [], trackBy = {}, TH = null;
-  var byNum = {}, byKey = {};
-  var company = '', editNum = 0, pendNum = 0, saving = false, loaded = false, toastTimer = null;
-  try { company = localStorage.getItem(CKEY) || ''; } catch (e) {}
-  try { document.getElementById('email').value = localStorage.getItem(EKEY) || ''; } catch (e) {}
+  var byNum = {}, byKey = {}, loaded = false, saving = false, view = '', stIdx = 0, toastTimer = null;
+  try { stIdx = Number(localStorage.getItem(SKEY2)) || 0; } catch (e) {}
 
   var $ = function (id) { return document.getElementById(id); };
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function key(name, team) { return name + '|' + team; }
-  function numLabel(e) { return e[0] > 0 ? 'מספר ' + e[0] : 'ממתין לריצה'; }
-  function numShort(e) { return e[0] > 0 ? String(e[0]) : '—'; }
-  function setStatus(t, warn) { $('status').textContent = t; $('status').className = warn ? 'warn' : ''; }
+  function genderWord(g) { return g === 'נ' ? 'בת' : g === 'ב' ? 'בן' : ''; }
+  function setStatus(t, warn) {
+    if (SHELL && SHELL.status) { SHELL.status(t, warn); $('status').textContent = ''; return; }
+    $('status').textContent = t; $('status').className = warn ? 'warn' : '';
+  }
   function toast(t) {
-    $('toast').textContent = t; $('toast').classList.remove('hidden');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').classList.add('hidden'); }, 2600);
+    $('toast').textContent = t; $('toast').classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').classList.remove('on'); }, 2400);
   }
-  function setSeg(id, value) {
-    var b = $(id).querySelectorAll('button');
-    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-v') === value);
-  }
-  function getSeg(id) { var b = $(id).querySelector('button.on'); return b ? b.getAttribute('data-v') : null; }
 
   function setState(s) {
     if (!s) return;
     entries = s.entries || []; timed = s.timed || 0; byNum = {}; byKey = {};
-    if (s.th && TH && s.th.mode !== TH.mode) { TH = s.th; renderMode(); }
+    if (s.th) TH = s.th;
     entries.forEach(function (e) { byNum[e[0]] = e; byKey[key(e[1], e[2])] = e; });
     var pend = entries.filter(function (e) { return e[0] < 0; }).length;
-    if (loaded) setStatus((entries.length - pend) + ' רשומים' + (pend ? ' · ' + pend + ' ממתינים לריצה' : '') + (timed ? ' · ' + timed + ' סיומים בטיימר' : ''), false);
-    if (loaded && typeof renderStation === 'function') { renderStation(); renderTable(); }
+    if (loaded) setStatus((entries.length - pend) + ' רשומים' + (pend ? ' · ' + pend + ' ממתינים לריצה' : '') + (timed ? ' · ' + timed + ' סיימו' : ''), false);
   }
-
-  function nextFree() { for (var n = 1; n <= 400; n++) if (!byNum[n]) return n; return 0; }
 
 
   function parseSec(s) {
@@ -335,334 +239,9 @@
     if (lower) return exc && v <= th[1] ? 'מצטיין' : v <= th[0] ? 'עובר' : 'נכשל';
     return exc && v >= th[1] ? 'מצטיין' : v >= th[0] ? 'עובר' : 'נכשל';
   }
-  function renderTracks() {
-    var html = '';
-    tracks.forEach(function (t) { html += '<button data-v="' + esc(t.name) + '">' + esc(t.name.replace(/\+/g, ' / ')) + '</button>'; });
-    $('track').innerHTML = html; $('nTrack').innerHTML = html;
-  }
-  function renderMode() {
-    var show = !TRACKS && TH && TH.mode;
-    $('modeRow').classList.toggle('hidden', !show);
-    if (!show) return;
-    $('modeSeg').innerHTML = ['סף', 'אמצע וסוף'].map(function (m) {
-      return '<button data-v="' + m + '"' + (TH.mode === m ? ' class="on"' : '') + '>' + m + '</button>';
-    }).join('');
-  }
-  function stationsSummary(e) {
-    var n = 0; for (var i = 6; i <= 9; i++) if (e[i] !== '' && e[i] !== undefined) n++;
-    return n + '/4 תחנות';
-  }
-
-
-  function renderMissing() {
-    var miss = [];
-    for (var n = 1; n <= timed && miss.length < 12; n++) if (!byNum[n]) miss.push(n);
-    var html = miss.length ? '<span>יש זמן ואין שם:</span>' : '';
-    miss.forEach(function (n) { html += '<button data-n="' + n + '">' + n + '</button>'; });
-    $('missing').innerHTML = html; $('missing').classList.toggle('hidden', !miss.length);
-  }
-
-  function renderComp() {
-    var html = '<button data-c=""' + (company === '' ? ' class="on"' : '') + '>הכל</button>';
-    companies.forEach(function (c) {
-      html += '<button data-c="' + esc(c) + '"' + (company === c ? ' class="on"' : '') + '>' + esc(c) + '</button>';
-    });
-    $('comp').innerHTML = html;
-  }
-
-  function renderList() {
-    var q = $('q').value.trim(), html = '', count = 0;
-    var list = entries.slice().sort(function (a, b) { return (a[0] < 0) !== (b[0] < 0) ? a[0] - b[0] : b[0] - a[0]; });
-    list.forEach(function (e) {
-      if (company && teams[e[2]] !== company) return;
-      if (q && e[1].indexOf(q) < 0 && String(e[0]) !== q && e[2] !== q) return;
-      count++;
-      var pend = e[0] < 0;
-      var sub = 'צוות ' + e[2] + (teams[e[2]] ? ' · ' + L.company + ' ' + teams[e[2]] : '') + ' · ' + (e[3] === 'נ' ? 'בת' : e[3] === 'ב' ? 'בן' : 'חסר מין') + (e[4] ? ' · ' + e[4] : '');
-      if (TRACKS) sub += ' · ' + (e[5] || 'חסר מסלול') + ' · ' + stationsSummary(e);
-      html += '<div class="li' + (e[0] === editNum || e[0] === pendNum ? ' cur' : '') + '" data-n="' + e[0] + '"><span class="badge' + (pend ? ' pend' : '') + '">' + (pend ? 'ממתין' : e[0]) + '</span><div><div class="n">' +
-        esc(e[1]) + '</div><div class="s">' + esc(sub) + '</div></div><span class="e">' + (pend ? 'חבר מספר' : 'עדכון') + '</span></div>';
-    });
-    if (!loaded) html = '';
-    else if (!entries.length) html = '<div class="empty">עדיין אין רשומים</div>';
-    else if (!count) html = '<div class="empty">לא נמצא רישום מתאים</div>';
-    $('list').innerHTML = html;
-    $('listTitle').textContent = 'רשומים' + (loaded ? ' (' + count + ')' : '');
-  }
-
-  function renderNext() {
-    var n = nextFree();
-    $('nextBtn').classList.toggle('hidden', !!editNum || !n || !loaded);
-    $('nextBtn').textContent = 'הבא הפנוי: ' + n;
-    $('nextBtn').setAttribute('data-n', n);
-  }
-
-
-  function check() {
-    var n = Number($('num').value), name = $('name').value.trim(), team = $('team').value.trim();
-    var taken = byNum[n] && n !== editNum ? byNum[n] : null;
-    $('numNote').textContent = taken ? 'מספר ' + n + ' כבר רשום ל' + taken[1] : '';
-    $('numNote').classList.toggle('hidden', !taken);
-    var dup = name && team && byKey[key(name, team)];
-    if (dup && dup[0] === editNum) dup = null;
-    $('nameNote').textContent = dup ? name + ' כבר רשום כמספר ' + dup[0] : '';
-    $('nameNote').classList.toggle('hidden', !dup);
-    var pendDup = dup && dup[0] < 0;
-    $('nameNote').textContent = pendDup ? 'נרשם בתחנה לפני הריצה. התוצאות שלו יחוברו למספר הזה.' : $('nameNote').textContent;
-    $('nameNote').className = 'note' + (pendDup ? ' info' : '') + ($('nameNote').textContent ? '' : ' hidden');
-    if (!taken && n >= 1 && n <= 400 && timed && n > timed && !$('numNote').textContent) {
-      $('numNote').textContent = 'למספר ' + n + ' עוד אין זמן בטיימר. בדוק שהמספר נכון.';
-      $('numNote').classList.remove('hidden');
-    }
-    var known = !!teams[team];
-    $('teamInfo').textContent = !team ? '' : known ? L.company + ' ' + teams[team] : 'אין צוות כזה';
-    $('teamInfo').className = team && !known ? 'bad' : '';
-    var trackOk = !TRACKS || !!trackBy[getSeg('track')];
-    $('saveBtn').disabled = saving || !loaded || !(n >= 1 && n <= 400) || !name || !known || getSeg('gender') === null || !trackOk;
-  }
-
-  function resetForm() {
-    editNum = 0; pendNum = 0;
-    $('num').value = ''; $('name').value = ''; $('team').value = '';
-    setSeg('gender', '__none__'); setSeg('mark', ''); setSeg('track', '__none__');
-    $('sug').classList.add('hidden');
-    $('editBar').classList.add('hidden'); $('editBtns').classList.add('hidden');
-    $('saveBtn').textContent = 'שמור';
-    check(); renderNext(); renderList();
-  }
-
-  function startEdit(n) {
-    var e = byNum[n]; if (!e) return;
-    if (n < 0) { startPending(e); return; }
-    editNum = n; pendNum = 0;
-    $('num').value = e[0]; $('name').value = e[1]; $('team').value = e[2];
-    setSeg('gender', e[3] || '__none__'); setSeg('mark', e[4] || '');
-    if (TRACKS) setSeg('track', e[5] || '__none__');
-    $('editBar').textContent = 'עדכון רישום: מספר ' + e[0] + ', ' + e[1];
-    $('editBar').classList.remove('hidden'); $('editBtns').classList.remove('hidden');
-    $('saveBtn').textContent = 'עדכן';
-    $('sug').classList.add('hidden');
-    check(); renderNext(); renderList();
-    window.scrollTo(0, 0);
-  }
-  function startPending(e) {
-    editNum = 0; pendNum = e[0];
-    $('num').value = ''; $('name').value = e[1]; $('team').value = e[2];
-    setSeg('gender', e[3] || '__none__'); setSeg('mark', e[4] || '');
-    if (TRACKS) setSeg('track', e[5] || '__none__');
-    $('editBar').textContent = e[1] + ' ממתין לריצה. הקלד את המספר שקיבל בסיום.';
-    $('editBar').classList.remove('hidden'); $('editBtns').classList.remove('hidden');
-    $('saveBtn').textContent = 'שמור';
-    $('sug').classList.add('hidden');
-    check(); renderNext(); renderList();
-    window.scrollTo(0, 0); $('num').focus();
-  }
-
-  function renderSug() {
-    var q = $('name').value.trim(), html = '', shown = 0;
-    if (q.length >= 2) {
-      entries.forEach(function (e) {
-        if (e[0] > 0 || shown >= 5 || e[1].indexOf(q) < 0 || e[1] === q) return;
-        shown++;
-        html += '<div data-p="' + e[0] + '">' + esc(e[1]) + '<small>צוות ' + esc(e[2]) + (TRACKS && e[5] ? ' · ' + esc(e[5]) : '') + ' · ממתין לריצה</small></div>';
-      });
-      for (var i = 0; i < roster.length && shown < 5; i++) {
-        var r = roster[i];
-        if (r[0].indexOf(q) < 0 || r[0] === q || byKey[key(r[0], r[1])]) continue;
-        shown++;
-        html += '<div data-i="' + i + '">' + esc(r[0]) + '<small>צוות ' + esc(r[1]) + (TRACKS && r[3] ? ' · ' + esc(r[3]) : '') + '</small></div>';
-      }
-    }
-    $('sug').innerHTML = html; $('sug').classList.toggle('hidden', !shown);
-  }
-
-  function doSave(forceIt) {
-    if (saving) return;
-    check(); if ($('saveBtn').disabled) return;
-    var e = { num: Number($('num').value), name: $('name').value.trim(), team: $('team').value.trim(),
-      gender: getSeg('gender'), mark: getSeg('mark') || '', prevNum: editNum, force: !!forceIt };
-    if (editNum && byNum[editNum]) e.prevName = byNum[editNum][1];
-    if (TRACKS) e.track = getSeg('track');
-    var label = editNum ? 'עדכן' : 'שמור';
-    saving = true; $('saveBtn').disabled = true; $('saveBtn').textContent = 'שומר...';
-    google.script.run
-      .withSuccessHandler(function (r) {
-        saving = false; $('saveBtn').textContent = label;
-        if (r && r.state) setState(r.state);
-        if (r && r.ok) {
-          if (!roster.some(function (x) { return x[0] === e.name && x[1] === e.team; })) roster.push([e.name, e.team, e.gender, e.track || '']);
-          toast(e.num + ' · ' + e.name + (e.prevNum ? ' עודכן' : ' נשמר'));
-          resetForm(); renderMissing(); $('num').focus();
-          return;
-        }
-        check(); renderList(); renderMissing();
-        if (r && r.reason === 'num_taken') {
-          if (confirm('מספר ' + e.num + ' כבר רשום ל' + r.by + '. להחליף אותו ב' + e.name + '?')) doSave(true);
-        } else if (r && r.reason === 'cadet_taken') {
-          if (confirm(e.name + ' כבר רשום כמספר ' + r.num + '. להעביר למספר ' + e.num + '?')) doSave(true);
-        } else if (r && r.reason === 'bad_team') {
-          toast('אין צוות כזה');
-        } else if (r && r.reason === 'bad_track') {
-          toast('בחר מסלול');
-        } else if (r && r.reason === 'moved') {
-          toast('הרישום הזה השתנה בטלפון אחר. בדוק ונסה שוב'); resetForm();
-        } else {
-          toast('לא נשמר, בדוק את הפרטים');
-        }
-      })
-      .withFailureHandler(function () {
-        saving = false; $('saveBtn').textContent = label; check();
-        toast('אין חיבור, לא נשמר. נסה שוב');
-      })
-      .saveEntryB(BAT, e);
-  }
-
-  $('num').addEventListener('input', function () { $('num').value = $('num').value.replace(/[^0-9]/g, ''); check(); });
-  $('team').addEventListener('input', function () { $('team').value = $('team').value.replace(/[^0-9]/g, ''); check(); });
-  $('name').addEventListener('input', function () { renderSug(); check(); });
-  $('name').addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== $('name')) $('sug').classList.add('hidden'); }, 250); });
-  $('num').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('name').focus(); });
-  $('name').addEventListener('keydown', function (e) { if (e.key === 'Enter') { $('sug').classList.add('hidden'); $('team').focus(); } });
-  $('team').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSave(false); });
-  $('sug').addEventListener('click', function (e) {
-    var p = e.target.closest('div[data-p]');
-    if (p) { var pe = byNum[Number(p.getAttribute('data-p'))]; if (pe) { var n = $('num').value; startPending(pe); $('num').value = n; check(); } return; }
-    var d = e.target.closest('div[data-i]'); if (!d) return;
-    var r = roster[Number(d.getAttribute('data-i'))];
-    $('name').value = r[0]; $('team').value = r[1]; if (r[2]) setSeg('gender', r[2]);
-    if (TRACKS && r[3] && trackBy[r[3]]) setSeg('track', r[3]);
-    $('sug').classList.add('hidden'); check();
-    if (!$('num').value) $('num').focus();
-  });
-  ['gender', 'mark', 'track'].forEach(function (id) {
-    $(id).addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (b) { setSeg(id, b.getAttribute('data-v')); check(); }
-    });
-  });
-  $('nextBtn').addEventListener('click', function () { $('num').value = $('nextBtn').getAttribute('data-n'); check(); $('name').focus(); });
-  $('missing').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (editNum) resetForm();
-    $('num').value = b.getAttribute('data-n'); check(); $('name').focus(); window.scrollTo(0, 0);
-  });
-  $('saveBtn').addEventListener('click', function () { doSave(false); });
-  $('cancelBtn').addEventListener('click', resetForm);
-  $('delBtn').addEventListener('click', function () {
-    var e = byNum[editNum || pendNum]; if (!e || saving) return;
-    if (!confirm('למחוק את הרישום של ' + e[1] + ' (' + numLabel(e) + ')? ' + 'גם ' + L.manual + ' שלו יימחקו.')) return;
-    saving = true;
-    google.script.run
-      .withSuccessHandler(function (r) {
-        saving = false; if (r && r.state) setState(r.state);
-        toast('הרישום נמחק'); resetForm(); renderMissing();
-      })
-      .withFailureHandler(function () { saving = false; toast('אין חיבור, לא נמחק'); })
-      .removeEntryB(BAT, e[0], e[1]);
-  });
-  $('comp').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    company = b.getAttribute('data-c');
-    try { localStorage.setItem(CKEY, company); } catch (err) {}
-    renderComp(); renderList(); renderStation(); renderTable(true);
-  });
-  $('q').addEventListener('input', renderList);
-  $('list').addEventListener('click', function (e) {
-    var li = e.target.closest('.li'); if (li) startEdit(Number(li.getAttribute('data-n')));
-  });
-
-
-  var exporting = false, fileReady = null;
-  function expNote(t, ok) { $('expNote').textContent = t; $('expNote').className = 'note' + (ok ? ' ok' : '') + (t ? '' : ' hidden'); }
-  function setExporting(on, btn, text) {
-    exporting = on; $('mailBtn').disabled = on; $('dlBtn').disabled = on;
-    if (btn) btn.textContent = text;
-  }
-  $('mailBtn').addEventListener('click', function () {
-    if (exporting) return;
-    var email = $('email').value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { expNote('צריך כתובת מייל תקינה'); $('email').focus(); return; }
-    try { localStorage.setItem(EKEY, email); } catch (e) {}
-    setExporting(true, $('mailBtn'), 'שולח...'); expNote('');
-    google.script.run
-      .withSuccessHandler(function (r) {
-        setExporting(false, $('mailBtn'), 'שלח למייל');
-        if (r && r.ok) expNote('הקובץ נשלח ל-' + r.sent, true);
-        else expNote('כתובת מייל לא תקינה');
-      })
-      .withFailureHandler(function (err) {
-        setExporting(false, $('mailBtn'), 'שלח למייל');
-        expNote('השליחה נכשלה' + (err && err.message ? ': ' + err.message : '') + '. נסה שוב');
-      })
-      .exportResultsB(BAT, email);
-  });
-  $('dlBtn').addEventListener('click', function () {
-    if (exporting) return;
-    setExporting(true, $('dlBtn'), 'מכין קובץ...'); expNote(''); $('dlReady').classList.add('hidden');
-    google.script.run
-      .withSuccessHandler(function (r) {
-        setExporting(false, $('dlBtn'), 'הורד לטלפון');
-        if (!r || !r.ok) { expNote('לא הצלחתי להכין קובץ'); return; }
-        var bin = atob(r.data), arr = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        fileReady = { name: r.name, blob: new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) };
-        $('dlReady').textContent = 'הקובץ מוכן: לחץ לשמירה או שיתוף';
-        $('dlReady').classList.remove('hidden');
-      })
-      .withFailureHandler(function (err) {
-        setExporting(false, $('dlBtn'), 'הורד לטלפון');
-        expNote('הכנת הקובץ נכשלה' + (err && err.message ? ': ' + err.message : '') + '. נסה שוב');
-      })
-      .exportResultsB(BAT, '');
-  });
-  $('dlReady').addEventListener('click', function () {
-    if (!fileReady) return;
-    var f = fileReady, file = null;
-    try { file = new File([f.blob], f.name, { type: f.blob.type }); } catch (e) {}
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: f.name }).catch(function (err) {
-        if (!err || err.name !== 'AbortError') saveLink(f);
-      });
-      return;
-    }
-    saveLink(f);
-  });
-  function saveLink(f) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(f.blob); a.download = f.name; a.target = '_blank';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
-    expNote('הקובץ נשמר בהורדות', true);
-  }
-
-
-  var BAT_NAME = APP.batName;
-  $('resetBtn').addEventListener('click', function () {
-    if (saving || exporting) return;
-    if (!confirm('לאפס את ' + L.unit + ' למדידה הבאה?\n\nכדאי קודם לייצא את התוצאות לאקסל. יישמר עותק ארכיון בדרייב, ואז יימחקו ' + entries.length + ' רשומים, התחנות, הזמנים והזינוקים. מאגר השמות נשאר.')) return;
-    var typed = prompt('כדי לאשר, כתוב את השם: ' + BAT_NAME);
-    if (typed === null) return;
-    if (typed.trim() !== BAT_NAME) { toast('השם לא תואם, לא אופס'); return; }
-    saving = true; $('resetBtn').disabled = true; $('resetBtn').textContent = 'מאפס...';
-    google.script.run
-      .withSuccessHandler(function (r) {
-        saving = false; $('resetBtn').disabled = false; $('resetBtn').textContent = '↺ איפוס';
-        if (!r || !r.ok) { toast('לא אופס'); return; }
-        setState(r.state); resetForm(); renderMissing();
-        toast('אופס. הארכיון נשמר בדרייב');
-      })
-      .withFailureHandler(function (err) {
-        saving = false; $('resetBtn').disabled = false; $('resetBtn').textContent = '↺ איפוס';
-        toast('האיפוס נכשל' + (err && err.message ? ': ' + err.message : ''));
-      })
-      .resetFromAppB(BAT, typed.trim());
-  });
-
-
-  var tab = 'reg', SKEY2 = 'rtStation' + SUF, stIdx = 0, recent = [], sSaving = false;
-  try { stIdx = Number(localStorage.getItem(SKEY2)) || 0; } catch (e) {}
-
+  function gradeCls(g) { return g === 'מצטיין' ? 'ex' : g === 'עובר' ? 'ok' : g ? 'bad' : ''; }
   function defs() {
-    if (!TRACKS) return [{ label: L.pushups || 'תוצאה', sec: false, key: 'push' }];
+    if (!TRACKS) return [{ label: L.pushups || 'תוצאה', key: 'push' }];
     return [
       { label: 'ספרינטים', sec: true, key: 'sprint', lower: true },
       { label: 'מתח', key: 'pull', w: true },
@@ -677,129 +256,34 @@
     if (d.sec) return 'ספרינטים (שניות)';
     return d.label;
   }
-  function valOf(e, i) { return TRACKS ? e[6 + i] : e[5]; }
-  function thOf(e) {
-    if (!e) return null;
-    if (TRACKS) return trackBy[e[5]] || null;
-    return TH && TH.push && TH.push[e[3]] ? { push: TH.push[e[3]] } : null;
+  function valOf(e, i) { if (!e) return ''; var v = TRACKS ? e[6 + i] : e[5]; return v === undefined ? '' : v; }
+  function thOf(p) {
+    if (!p) return null;
+    if (TRACKS) return trackBy[p.track] || null;
+    return TH && TH.push && TH.push[p.gender] ? { push: TH.push[p.gender] } : null;
   }
-  function gradeOf(e, i, v) {
+  function gradeOf(p, i, v) {
     if (v === '' || v === null || v === undefined) return '';
-    var d = defs()[i], t = thOf(e);
+    var d = defs()[i], t = thOf(p);
     return t ? grade(Number(v), t[d.key], d.lower) : '';
   }
-  function odd(i, v) {
-    if (v === '' || v === null) return false;
-    return defs()[i].sec ? v < 20 || v > 150 : v > 80;
-  }
+  function odd(i, v) { if (v === '' || v === null) return false; return defs()[i].sec ? v < 20 || v > 150 : v > 80; }
   function parseVal(i, s) { return defs()[i].sec ? parseSec(s) : parseReps(s); }
-
-  function setTab(t) {
-    tab = t; setSeg('tabs', t);
-    $('tabReg').classList.toggle('hidden', t !== 'reg');
-    $('tabStation').classList.toggle('hidden', t !== 'station');
-    $('tabTable').classList.toggle('hidden', t !== 'table');
-    try { history.replaceState(null, '', t === 'reg' ? location.pathname + location.search : '#' + t); } catch (e) {}
-    if (t === 'reg' && loaded) { renderList(); renderMissing(); renderNext(); check(); }
-    if (t === 'station') { renderStation(); setTimeout(function () { $('sName').focus(); }, 50); }
-    if (t === 'table') renderTable(true);
+  function fmtTh(d, x) {
+    if (x === null || x === undefined) return '-';
+    if (!d.sec) return String(x);
+    return x >= 60 ? Math.floor(x / 60) + ':' + ('0' + Math.round(x % 60)).slice(-2) : String(x);
   }
-  $('tabs').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (b) setTab(b.getAttribute('data-v'));
-  });
-
-
-  function renderStationPick() {
-    var ds = defs();
-    $('stPick').classList.toggle('hidden', ds.length < 2);
-    $('stPick').innerHTML = ds.map(function (d, i) {
-      return '<button data-v="' + i + '"' + (i === stIdx ? ' class="on"' : '') + '>' + esc(d.label) + '</button>';
-    }).join('');
+  function thText(d, th) {
+    if (!th || th[0] === null || th[0] === undefined) return '';
+    var w = d.lower ? 'עד ' : 'מ-';
+    return 'עובר ' + w + fmtTh(d, th[0]) + (th[1] !== null && th[1] !== undefined ? ', מצטיין ' + w + fmtTh(d, th[1]) : '');
   }
-  $('stPick').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    stIdx = Number(b.getAttribute('data-v'));
-    try { localStorage.setItem(SKEY2, String(stIdx)); } catch (err) {}
-    renderStationPick(); renderStation(); (sCadet() ? $('sVal') : $('sName')).focus();
-  });
-
-  var sSel = 0;
-  function sCadet() { var e = byNum[sSel]; return e && e[1] === $('sName').value.trim() ? e : null; }
-  function sMatches(q) {
-    var starts = [], has = [];
-    if (!q) return [];
-    entries.forEach(function (e) {
-      var i = e[1].indexOf(q);
-      if (i === 0) starts.push(e); else if (i > 0) has.push(e);
-    });
-    return starts.concat(has);
-  }
-  function renderSSug() {
-    var q = $('sName').value.trim(), m = q.length >= 2 ? sMatches(q) : [];
-    var exact = m.filter(function (e) { return e[1] === q; });
-    if (exact.length === 1) sSel = exact[0][0];
-    else if (!sCadet()) sSel = 0;
-    var shown = m.filter(function (e) { return !(e[0] === sSel && e[1] === q); }).slice(0, 6);
-    $('sSug').innerHTML = shown.map(function (e) {
-      var v = valOf(e, stIdx);
-      return '<div data-n="' + e[0] + '">' + esc(e[1]) + '<small>' + numLabel(e) + ' · צוות ' + esc(e[2]) +
-        (TRACKS && e[5] ? ' · ' + esc(e[5]) : '') + (v !== '' && v !== undefined ? ' · יש תוצאה' : '') + '</small></div>';
-    }).join('');
-    $('sSug').classList.toggle('hidden', !shown.length || document.activeElement !== $('sName'));
-  }
-  function pickCadet(n) {
-    var e = byNum[n]; if (!e) return;
-    sSel = e[0]; $('sName').value = e[1]; $('sVal').value = '';
-    $('sSug').classList.add('hidden'); renderStation(); $('sVal').focus();
-  }
-
-  function renderStation() {
-    if (!loaded) return;
-    if (stIdx >= defs().length) stIdx = 0;
-    var d = defs()[stIdx], e = sCadet(), n = $('sName').value.trim();
-    var t = thOf(e);
-    if (!n) { $('sWho').textContent = ''; $('sWho').className = 'who'; }
-    else if (!e) {
-      var m = n.length >= 2 ? sMatches(n) : [];
-      var exact = m.some(function (x) { return x[1] === n; });
-      var newOpen = !$('sNew').classList.contains('hidden');
-      $('sWho').className = 'who' + (n.length >= 2 && !m.length && !newOpen ? ' bad' : '');
-      $('sWho').innerHTML = n.length < 2 || newOpen ? '' : (m.length ? 'בחר מהרשימה' : 'אין רשום בשם הזה') +
-        (!exact && n.length >= 3 ? '<button class="newBtn" id="newBtn">+ רישום חדש: ' + esc(n) + '</button>' : '');
-    }
-    else {
-      $('sWho').className = 'who';
-      $('sWho').innerHTML = '✓ ' + esc(e[1]) + '<small>' + numLabel(e) + ' · צוות ' + esc(e[2]) + (TRACKS ? ' · ' + esc(e[5] || 'חסר מסלול') : '') + '</small>';
-    }
-    if (e && !$('sNew').classList.contains('hidden')) $('sNew').classList.add('hidden');
-    var old = e ? valOf(e, stIdx) : '';
-    $('sNote').textContent = old !== '' && old !== undefined ? 'כבר רשום: ' + old + '. שמירה תחליף את התוצאה.' : '';
-    $('sNote').classList.toggle('hidden', !$('sNote').textContent);
-    var th = t && t[d.key];
-    $('sLbl').textContent = defLabel(d, t) + (th && th[0] !== null ? ' · עובר ' + (d.lower ? 'עד ' : 'מ-') + fmtTh(d, th[0]) +
-      (th[1] !== null && th[1] !== undefined ? ', מצטיין ' + (d.lower ? 'עד ' : 'מ-') + fmtTh(d, th[1]) : '') : '');
-    $('sVal').setAttribute('inputmode', d.sec ? 'decimal' : 'numeric');
-    $('sVal').placeholder = d.sec ? 'שניות' : 'חזרות';
-    var v = parseVal(stIdx, $('sVal').value);
-    var g = v === null ? 'לא תקין' : e ? gradeOf(e, stIdx, v) : '';
-    $('sRes').textContent = g;
-    $('sRes').className = 'res big' + gradeCls(g);
-    renderScale(d, th, v);
-    $('sSave').disabled = sSaving || !e || v === null || v === '';
-    renderStationMissing();
-  }
-  function gradeCls(g) { return g === 'מצטיין' ? ' ex' : g === 'עובר' ? ' ok' : g ? ' bad' : ''; }
-  function renderScale(d, th, v) {
-    var box = $('sScale');
-    if (!th || th[0] === null || th[0] === undefined) { box.classList.add('hidden'); return; }
+  function renderScale(box, d, th, v) {
+    if (!th || th[0] === null || th[0] === undefined) { box.innerHTML = ''; return; }
     var pass = th[0], exc = th[1] !== null && th[1] !== undefined ? th[1] : null, lo, hi, pos;
-    if (d.lower) {
-      lo = Math.floor((exc !== null ? exc : pass) * 0.8); hi = Math.ceil(pass * 1.25);
-      pos = function (x) { return (hi - x) / (hi - lo); };
-    } else {
-      lo = 0; hi = Math.ceil(exc !== null ? exc * 1.25 : pass * 1.8);
-      pos = function (x) { return (x - lo) / (hi - lo); };
-    }
+    if (d.lower) { lo = Math.floor((exc !== null ? exc : pass) * 0.8); hi = Math.ceil(pass * 1.25); pos = function (x) { return (hi - x) / (hi - lo); }; }
+    else { lo = 0; hi = Math.ceil(exc !== null ? exc * 1.25 : pass * 1.8); pos = function (x) { return (x - lo) / (hi - lo); }; }
     var a = pos(pass), b = exc !== null ? pos(exc) : 1;
     var w = [a, b - a, 1 - b].map(function (x) { return Math.max(0, x) * 100; });
     var word = d.lower ? 'עד ' : 'מ-';
@@ -808,162 +292,185 @@
     if (v !== '' && v !== null) html += '<div class="mk" style="inset-inline-start:' + Math.min(100, Math.max(0, pos(v) * 100)) + '%"></div>';
     html += '<div class="tk"><span style="width:' + w[0] + '%">נכשל</span><span style="width:' + w[1] + '%">עובר ' + word + fmtTh(d, pass) + '</span>' +
       (exc !== null ? '<span style="width:' + w[2] + '%">מצטיין ' + word + fmtTh(d, exc) + '</span>' : '') + '</div>';
-    box.innerHTML = html; box.classList.remove('hidden');
-  }
-  function fmtTh(d, x) {
-    if (x === null || x === undefined) return '-';
-    if (!d.sec) return String(x);
-    return x >= 60 ? Math.floor(x / 60) + ':' + ('0' + Math.round(x % 60)).slice(-2) : String(x);
+    box.innerHTML = html;
   }
 
-  function renderStationMissing() {
-    var miss = entries.filter(function (e) {
-      if (company && teams[e[2]] !== company) return false;
-      var v = valOf(e, stIdx); return v === '' || v === undefined;
-    }).sort(function (a, b) { return a[0] - b[0]; });
-    var where = company ? ' (' + L.company + ' ' + company + ')' : '';
-    $('sMissTitle').textContent = entries.length ? (miss.length ? 'חסרים בתחנה' + where + ': ' + miss.length : 'כל הרשומים קיבלו תוצאה בתחנה הזו') : '';
-    $('sMiss').innerHTML = miss.slice(0, 40).map(function (e) { return '<button data-n="' + e[0] + '">' + esc(e[1]) + '</button>'; }).join('') +
-      (miss.length > 40 ? '<span class="hint">ועוד ' + (miss.length - 40) + '</span>' : '');
-    $('sMiss').classList.toggle('hidden', !miss.length);
-  }
-  $('sMiss').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    pickCadet(Number(b.getAttribute('data-n')));
-    window.scrollTo(0, 0);
-  });
 
-  function renderRecent() {
-    $('sRecent').innerHTML = recent.map(function (r) {
-      return '<div class="rc"><b>' + r[0] + '</b><span>' + esc(r[1]) + ' · ' + esc(r[2]) + '</span><span class="v' +
-        gradeCls(r[4]) + '">' + esc(r[3]) + (r[4] ? ' · ' + r[4] : '') + '</span></div>';
-    }).join('');
-    $('sRecent').classList.toggle('hidden', !recent.length);
-    $('sRecentTitle').classList.toggle('hidden', !recent.length);
-  }
-
-  function saveResult(e, idx, v, done) {
-    google.script.run
-      .withSuccessHandler(function (r) {
-        if (r && r.state) setState(r.state);
-        if (r && r.ok) { done(true); return; }
-        toast(r && r.reason === 'moved' ? 'הרישום של ' + e[1] + ' השתנה. בדוק ונסה שוב' : 'לא נשמר, בדוק את התוצאה');
-        done(false);
-      })
-      .withFailureHandler(function () { toast('אין חיבור, לא נשמר. נסה שוב'); done(false); })
-      .saveResultB(BAT, e[0], idx, v, e[1]);
-  }
-
-  function stationSave() {
-    if (sSaving) return;
-    var e = sCadet(), v = parseVal(stIdx, $('sVal').value);
-    if (!e || v === null || v === '') return;
-    if (odd(stIdx, v) && !confirm('התוצאה ' + v + ' חריגה. לשמור בכל זאת?')) return;
-    var idx = stIdx, g = gradeOf(e, idx, v), t = thOf(e);
-    sSaving = true; $('sSave').textContent = 'שומר...'; renderStation();
-    saveResult(e, idx, v, function (ok) {
-      sSaving = false; $('sSave').textContent = 'שמור והבא';
-      if (ok) {
-        recent.unshift([numShort(e), e[1], defLabel(defs()[idx], t), v, g]); recent = recent.slice(0, 8);
-        toast(e[1] + ' · ' + v + (g ? ' · ' + g : ''));
-        sSel = 0; $('sName').value = ''; $('sVal').value = ''; renderRecent(); $('sName').focus();
-      }
-      renderStation();
+  function people(q, allTeams) {
+    var out = [], seen = {}, team = allTeams ? '' : MYTEAM;
+    entries.forEach(function (e) {
+      if (team && String(e[2]) !== team) return;
+      seen[key(e[1], e[2])] = 1;
+      out.push({ name: e[1], team: String(e[2]), gender: e[3] || '', track: TRACKS ? e[5] || '' : '', e: e });
     });
+    roster.forEach(function (r) {
+      if (team && String(r[1]) !== team) return;
+      if (seen[key(r[0], r[1])]) return;
+      seen[key(r[0], r[1])] = 1;
+      out.push({ name: r[0], team: String(r[1]), gender: r[2] || '', track: TRACKS ? r[3] || '' : '', e: null });
+    });
+    q = (q || '').trim();
+    if (q) out = out.filter(function (p) { return p.name.indexOf(q) >= 0 || (p.e && String(p.e[0]) === q) || (!MYTEAM && p.team === q); });
+    return out.sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
   }
-
-  $('sName').addEventListener('input', function () { $('sNew').classList.add('hidden'); renderSSug(); renderStation(); });
-
-  function openNew() {
-    var n = $('sName').value.trim(), r = roster.filter(function (x) { return x[0] === n; })[0];
-    $('nTeam').value = r ? r[1] : ''; setSeg('nGender', r && r[2] ? r[2] : '__none__');
-    setSeg('nTrack', TRACKS && r && r[3] && trackBy[r[3]] ? r[3] : '__none__');
-    $('nTrack').classList.toggle('hidden', !TRACKS);
-    $('sNew').classList.remove('hidden'); $('sSug').classList.add('hidden');
-    renderStation(); checkNew(); $('nTeam').focus();
+  function hasNum(p) { return p.e && p.e[0] > 0; }
+  function teamWord(p) { return MYTEAM && p.team === MYTEAM ? '' : 'צוות ' + p.team; }
+  function subOf(p, extra) {
+    var parts = [];
+    if (teamWord(p)) parts.push(teamWord(p));
+    if (TRACKS && p.track) parts.push(p.track);
+    if (extra) parts.push(extra);
+    return parts.join(' · ');
   }
-  function checkNew() {
-    var team = $('nTeam').value.trim(), known = !!teams[team];
-    $('nTeamInfo').textContent = !team ? '' : known ? L.company + ' ' + teams[team] : 'אין צוות כזה';
-    $('nSave').disabled = sSaving || !$('sName').value.trim() || !known || getSeg('nGender') === null || (TRACKS && !trackBy[getSeg('nTrack')]);
+  var LIMIT = 80;
+  function rowsOf(list, render) {
+    var html = list.slice(0, LIMIT).map(render).join('');
+    if (list.length > LIMIT) html += '<div class="empty">ועוד ' + (list.length - LIMIT) + '. חפשו לפי שם כדי לצמצם.</div>';
+    return html;
   }
-  $('sWho').addEventListener('click', function (e) { if (e.target.id === 'newBtn') openNew(); });
-  $('nTeam').addEventListener('input', function () { $('nTeam').value = $('nTeam').value.replace(/[^0-9]/g, ''); checkNew(); });
-  ['nGender', 'nTrack'].forEach(function (id) {
-    $(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { setSeg(id, b.getAttribute('data-v')); checkNew(); } });
-  });
-  $('nSave').addEventListener('click', function () {
-    checkNew(); if ($('nSave').disabled) return;
-    var p = { name: $('sName').value.trim(), team: $('nTeam').value.trim(), gender: getSeg('nGender'), track: TRACKS ? getSeg('nTrack') : '' };
-    sSaving = true; $('nSave').textContent = 'רושם...';
-    google.script.run
-      .withSuccessHandler(function (r) {
-        sSaving = false; $('nSave').textContent = 'רשום והמשך לתוצאה';
-        if (r && r.state) setState(r.state);
-        if (!r || !r.ok) { toast(r && r.reason === 'bad_team' ? 'אין צוות כזה' : 'לא נרשם, בדוק את הפרטים'); checkNew(); return; }
-        if (!roster.some(function (x) { return x[0] === p.name && x[1] === p.team; })) roster.push([p.name, p.team, p.gender, p.track]);
-        sSel = r.num; $('sNew').classList.add('hidden');
-        toast(p.name + (r.num > 0 ? ' כבר רשום כמספר ' + r.num : ' נרשם, ממתין לריצה'));
-        renderStation(); $('sVal').focus();
-      })
-      .withFailureHandler(function () { sSaving = false; $('nSave').textContent = 'רשום והמשך לתוצאה'; checkNew(); toast('אין חיבור, לא נרשם. נסה שוב'); })
-      .addPendingB(BAT, p);
-  });
-  $('sName').addEventListener('focus', renderSSug);
-  $('sName').addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== $('sName')) $('sSug').classList.add('hidden'); }, 250); });
-  $('sSug').addEventListener('click', function (e) {
-    var d = e.target.closest('div[data-n]'); if (d) pickCadet(Number(d.getAttribute('data-n')));
-  });
-  $('sVal').addEventListener('input', renderStation);
-  $('sName').addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter') return;
-    if (sCadet()) { $('sSug').classList.add('hidden'); $('sVal').focus(); return; }
-    var m = sMatches($('sName').value.trim());
-    if (m.length === 1) pickCadet(m[0][0]);
-  });
-  $('sVal').addEventListener('keydown', function (e) { if (e.key === 'Enter') stationSave(); });
-  $('sSave').addEventListener('click', stationSave);
+  function personFrom(el, list) { var i = Number(el.getAttribute('data-p')); return list[i]; }
 
 
-  var tableDirty = false;
+  var regNo = [], regYes = [];
+  function missingNums(max) {
+    var miss = [];
+    for (var n = 1; n <= timed && miss.length < max; n++) if (!byNum[n]) miss.push(n);
+    return miss;
+  }
+  function missHtml(miss) {
+    if (!miss.length) return '';
+    return '<div class="t">יש זמן ואין שם</div><div class="b">' + miss.map(function (n) { return '<button data-mn="' + n + '">' + n + '</button>'; }).join('') + '</div>';
+  }
+  function renderReg() {
+    var miss = missingNums(16);
+    $('regMiss').innerHTML = missHtml(miss); $('regMiss').classList.toggle('hidden', !miss.length);
+    var all = people($('regQ').value);
+    regNo = all.filter(function (p) { return !hasNum(p); });
+    regYes = all.filter(hasNum).sort(function (a, b) { return a.e[0] - b.e[0]; });
+    $('regNoT').textContent = 'עוד בלי מספר (' + regNo.length + ')';
+    $('regYesT').textContent = 'רשומים (' + regYes.length + ')';
+    $('regNo').innerHTML = regNo.length ? rowsOf(regNo, function (p, i) {
+      return '<button class="row" data-p="' + i + '"><span><div class="nm">' + esc(p.name) + '</div>' +
+        (subOf(p, p.e ? 'נבחן בתחנה' : '') ? '<div class="s">' + esc(subOf(p, p.e ? 'נבחן בתחנה' : '')) + '</div>' : '') +
+        '</span><span class="end"><span class="badge no">מספר?</span></span></button>';
+    }) : '<div class="empty">' + (loaded ? (entries.length || roster.length ? 'אין כאן אף אחד בלי מספר' : 'הרשימה ריקה. מוסיפים עם הכפתור למטה.') : 'טוען...') + '</div>';
+    $('regYes').innerHTML = regYes.length ? rowsOf(regYes, function (p, i) {
+      return '<button class="row" data-p="' + i + '"><span class="badge">' + p.e[0] + '</span><span><div class="nm">' + esc(p.name) + '</div>' +
+        (subOf(p, p.e[4]) ? '<div class="s">' + esc(subOf(p, p.e[4])) + '</div>' : '') + '</span><span class="end edit">שינוי</span></button>';
+    }) : '<div class="empty">עוד אין רשומים</div>';
+  }
+  $('regQ').addEventListener('input', renderReg);
+  $('regNo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) regSheet(personFrom(b, regNo)); });
+  $('regYes').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) regSheet(personFrom(b, regYes)); });
+  $('regMiss').addEventListener('click', function (ev) { var b = ev.target.closest('[data-mn]'); if (b) whoSheet(Number(b.getAttribute('data-mn'))); });
+
+
+  function renderFin() {
+    var miss = missingNums(16);
+    $('finMiss').innerHTML = missHtml(miss); $('finMiss').classList.toggle('hidden', !miss.length);
+    var html = '', top = Math.max(timed, entries.reduce(function (m, e) { return Math.max(m, e[0]); }, 0));
+    for (var n = top; n >= 1 && n > top - 400; n--) {
+      var e = byNum[n];
+      html += '<button class="row" data-n="' + n + '"><span class="badge">' + n + '</span><span><div class="nm">' + (e ? esc(e[1]) : 'חסר שם') + '</div>' +
+        (e ? '<div class="s">צוות ' + esc(e[2]) + (n > timed ? ' · עוד אין זמן' : '') + '</div>' : '') + '</span>' +
+        (e ? '<span class="end edit">שינוי</span>' : '<span class="end"><span class="badge no">מי זה?</span></span>') + '</button>';
+    }
+    $('finList').innerHTML = html || '<div class="empty">' + (loaded ? 'עוד אין סיומים בטיימר' : 'טוען...') + '</div>';
+  }
+  $('finMiss').addEventListener('click', function (ev) { var b = ev.target.closest('[data-mn]'); if (b) whoSheet(Number(b.getAttribute('data-mn'))); });
+  $('finList').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-n]'); if (!b) return;
+    var n = Number(b.getAttribute('data-n')), e = byNum[n];
+    if (!e) { whoSheet(n); return; }
+    regSheet({ name: e[1], team: String(e[2]), gender: e[3] || '', track: TRACKS ? e[5] || '' : '', e: e });
+  });
+
+
+  function renderRes() {
+    var pend = entries.filter(function (e) { return e[0] < 0; }).length, reg = entries.length - pend;
+    var noName = 0; for (var n = 1; n <= timed; n++) if (!byNum[n]) noName++;
+    var rows = [['סיימו בטיימר', timed], ['רשומים', reg], ['יש זמן ואין שם', noName], ['ממתינים לריצה', pend]];
+    if (!TRACKS) {
+      var ok = 0, bad = 0, none = 0;
+      entries.forEach(function (e) {
+        var p = { gender: e[3] }, g = gradeOf(p, 0, valOf(e, 0));
+        if (!g) none++; else if (g === 'נכשל') bad++; else ok++;
+      });
+      rows.push([(L.pushups || 'תחנה') + ': עברו', ok], [(L.pushups || 'תחנה') + ': נכשלו', bad], [(L.pushups || 'תחנה') + ': חסרים', none]);
+    }
+    $('resSum').innerHTML = rows.map(function (r) { return '<div class="kv"><span>' + esc(r[0]) + '</span><b>' + r[1] + '</b></div>'; }).join('');
+  }
+  $('resExport').addEventListener('click', function () { exportSheet(); });
+
+
+  var stList = [];
+  function renderStPick() {
+    var ds = defs();
+    $('stPick').classList.toggle('hidden', ds.length < 2);
+    $('stPick').innerHTML = ds.map(function (d, i) { return '<button data-v="' + i + '"' + (i === stIdx ? ' class="on"' : '') + '>' + esc(d.label) + '</button>'; }).join('');
+  }
+  $('stPick').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    stIdx = Number(b.getAttribute('data-v'));
+    try { localStorage.setItem(SKEY2, String(stIdx)); } catch (e) {}
+    renderStPick(); renderSt();
+  });
+  function renderSt() {
+    if (stIdx >= defs().length) stIdx = 0;
+    var d = defs()[stIdx];
+    $('stTitle').textContent = d.label;
+    stList = people($('stQ').value);
+    var done = stList.filter(function (p) { return valOf(p.e, stIdx) !== ''; }).length;
+    $('stBar').style.width = (stList.length ? done / stList.length * 100 : 0) + '%';
+    $('stProg').textContent = stList.length ? done + ' מתוך ' + stList.length + ' קיבלו תוצאה' : '';
+    $('stList').innerHTML = stList.length ? rowsOf(stList, function (p, i) {
+      var v = valOf(p.e, stIdx), g = gradeOf(p, stIdx, v);
+      var extra = p.e ? (p.e[0] > 0 ? 'מספר ' + p.e[0] : 'ממתין לריצה') : '';
+      return '<button class="row" data-p="' + i + '"><span><div class="nm">' + esc(p.name) + '</div>' +
+        (subOf(p, extra) ? '<div class="s">' + esc(subOf(p, extra)) + '</div>' : '') + '</span><span class="end">' +
+        (v !== '' ? '<span class="val">' + esc(v) + '</span>' + (g ? '<span class="pill ' + gradeCls(g) + '">' + g + '</span>' : '') : '<span class="plus">+</span>') + '</span></button>';
+    }) : '<div class="empty">' + (loaded ? 'הרשימה ריקה. מוסיפים עם הכפתור למטה.' : 'טוען...') + '</div>';
+  }
+  $('stQ').addEventListener('input', renderSt);
+  $('stList').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) stationSheet(personFrom(b, stList)); });
+
+
+  var tableDirty = false, tblList = [];
   function renderTable(force) {
-    if (!loaded || tab !== 'table') return;
+    if (!loaded || view !== 'team') return;
     if (!force && $('tbl').contains(document.activeElement)) { tableDirty = true; return; }
     tableDirty = false;
-    var ds = defs(), q = $('tq').value.trim();
+    $('teamTitle').textContent = MYTEAM ? 'צוות ' + MYTEAM : 'כל הרשימה';
+    var ds = defs();
+    tblList = people($('tq').value);
     var html = '<tr><th class="nm">שם</th>' + ds.map(function (d) { return '<th>' + esc(d.short || d.label) + '</th>'; }).join('') + '</tr>';
-    var rows = entries.slice().sort(function (a, b) { return (a[0] < 0) !== (b[0] < 0) ? b[0] - a[0] : a[0] - b[0]; }).filter(function (e) {
-      if (company && teams[e[2]] !== company) return false;
-      return !q || e[1].indexOf(q) >= 0 || String(e[0]) === q || e[2] === q;
-    });
-    rows.forEach(function (e) {
-      html += '<tr><td class="nm"><b>' + numShort(e) + '</b>' + esc(e[1]) + '</td>';
+    tblList.slice(0, 200).forEach(function (p, r) {
+      html += '<tr><td class="nm"><b>' + (hasNum(p) ? p.e[0] : '—') + '</b>' + esc(p.name) + '</td>';
       ds.forEach(function (d, i) {
-        var v = valOf(e, i), g = gradeOf(e, i, v);
-        html += '<td><input data-n="' + e[0] + '" data-i="' + i + '" value="' + esc(v === undefined ? '' : v) + '" inputmode="' + (d.sec ? 'decimal' : 'numeric') +
-          '" class="' + gradeCls(g).trim() + '" autocomplete="off"></td>';
+        var v = valOf(p.e, i), g = gradeOf(p, i, v);
+        html += '<td><input data-r="' + r + '" data-i="' + i + '" value="' + esc(v) + '" inputmode="' + (d.sec ? 'decimal' : 'numeric') + '" class="' + gradeCls(g) + '" autocomplete="off"></td>';
       });
       html += '</tr>';
     });
-    if (!rows.length) html += '<tr><td colspan="' + (ds.length + 1) + '" class="empty">' + (entries.length ? 'לא נמצא רישום מתאים' : 'עדיין אין רשומים') + '</td></tr>';
+    if (!tblList.length) html += '<tr><td colspan="' + (ds.length + 1) + '" class="empty">הרשימה ריקה</td></tr>';
     $('tbl').innerHTML = html;
   }
   $('tq').addEventListener('input', function () { renderTable(true); });
-  $('tbl').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+  $('tbl').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') ev.target.blur(); });
   $('tbl').addEventListener('change', function (ev) {
     var inp = ev.target; if (inp.tagName !== 'INPUT') return;
-    var e = byNum[Number(inp.getAttribute('data-n'))], idx = Number(inp.getAttribute('data-i'));
-    if (!e) return;
-    var v = parseVal(idx, inp.value), old = valOf(e, idx);
-    if (v === null) { toast('תוצאה לא תקינה'); inp.value = old === undefined ? '' : old; return; }
-    if (String(v) === String(old === undefined ? '' : old)) return;
-    if (odd(idx, v) && !confirm('התוצאה ' + v + ' חריגה. לשמור בכל זאת?')) { inp.value = old === undefined ? '' : old; return; }
+    var p = tblList[Number(inp.getAttribute('data-r'))], idx = Number(inp.getAttribute('data-i'));
+    if (!p) return;
+    var v = parseVal(idx, inp.value), old = valOf(p.e, idx);
+    if (v === null) { toast('תוצאה לא תקינה'); inp.value = old; return; }
+    if (String(v) === String(old)) return;
+    if (odd(idx, v) && !confirm('התוצאה ' + v + ' חריגה. לשמור בכל זאת?')) { inp.value = old; return; }
+    if (!p.gender || (TRACKS && !trackBy[p.track])) { toast('חסרים פרטים. פתחו את השם בלשונית התחנות'); inp.value = old; return; }
     inp.classList.add('saving');
-    saveResult(e, idx, v, function (ok) {
+    saveFor(p, idx, v, function (ok) {
       inp.classList.remove('saving');
-      var g = ok ? gradeOf(e, idx, v) : '';
-      inp.className = gradeCls(g).trim();
-      if (!ok) inp.value = old === undefined ? '' : old;
+      inp.className = ok ? gradeCls(gradeOf(p, idx, v)) : '';
+      if (!ok) inp.value = old;
       renderTable();
     });
   });
@@ -972,46 +479,362 @@
   });
 
 
-  $('batLink').textContent = L.unit + ' · החלפה';
-  $('mark').innerHTML = (L.marks || []).map(function (m, i) {
-    return '<button data-v="' + esc(m[0]) + '"' + (i ? '' : ' class="on"') + '>' + esc(m[1]) + '</button>';
-  }).join('');
-  if (TRACKS) $('track').classList.remove('hidden');
-  $('modeSeg').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || !TH) return;
-    var m = b.getAttribute('data-v'); if (m === TH.mode) return;
-    if (!confirm('לעבור למדידת ' + m + '? הספים משתנים בגיליון ובכל הטלפונים.')) return;
+  function ensureEntry(p, done) {
+    if (p.e) { done(p.e); return; }
     google.script.run
       .withSuccessHandler(function (r) {
-        if (!r || !r.ok) { toast('לא השתנה'); return; }
-        TH = r.th; renderMode(); renderStation(); renderTable(true); toast('סוג המדידה: ' + m);
+        if (r && r.state) setState(r.state);
+        if (!r || !r.ok) { toast(r && r.reason === 'bad_team' ? 'אין צוות כזה' : 'לא נרשם, בדקו את הפרטים'); done(null); return; }
+        p.e = byNum[r.num] || [r.num, p.name, p.team, p.gender];
+        done(p.e);
       })
-      .withFailureHandler(function () { toast('אין חיבור, לא השתנה'); })
-      .setModeB(BAT, m);
+      .withFailureHandler(function () { toast('אין חיבור, לא נשמר. נסו שוב'); done(null); })
+      .addPendingB(BAT, { name: p.name, team: p.team, gender: p.gender, track: TRACKS ? p.track : '' });
+  }
+  function saveFor(p, idx, v, done) {
+    saving = true;
+    ensureEntry(p, function (e) {
+      if (!e) { saving = false; done(false); return; }
+      google.script.run
+        .withSuccessHandler(function (r) {
+          saving = false;
+          if (r && r.state) setState(r.state);
+          if (r && r.ok) { p.e = byKey[key(p.name, p.team)] || p.e; done(true); return; }
+          toast(r && r.reason === 'moved' ? 'הרישום של ' + p.name + ' השתנה. בדקו ונסו שוב' : 'לא נשמר, בדקו את התוצאה');
+          done(false);
+        })
+        .withFailureHandler(function () { saving = false; toast('אין חיבור, לא נשמר. נסו שוב'); done(false); })
+        .saveResultB(BAT, e[0], idx, v, e[1]);
+    });
+  }
+
+
+  function openSheet(html, focusSel) {
+    $('sheet').innerHTML = '<div class="grab"></div>' + html;
+    $('sheet').scrollTop = 0;
+    $('dim').classList.add('on'); $('sheet').classList.add('on'); $('toast').classList.add('up');
+    if (SHELL && SHELL.sheet) SHELL.sheet(true);
+    if (focusSel) setTimeout(function () { var f = $('sheet').querySelector(focusSel); if (f) f.focus(); }, 330);
+  }
+  function closeSheet() {
+    if (!$('sheet').classList.contains('on')) return false;
+    $('dim').classList.remove('on'); $('sheet').classList.remove('on'); $('toast').classList.remove('up');
+    var f = document.activeElement; if (f && f.blur) f.blur();
+    if (SHELL && SHELL.sheet) SHELL.sheet(false);
+    renderView();
+    return true;
+  }
+  $('dim').addEventListener('click', closeSheet);
+  function segHtml(id, items, cur, wrap) {
+    return '<div class="seg' + (wrap ? ' wrap' : '') + '" id="' + id + '">' + items.map(function (it) {
+      return '<button data-v="' + esc(it[0]) + '"' + (it[0] === cur ? ' class="on"' : '') + '>' + esc(it[1]) + '</button>';
+    }).join('') + '</div>';
+  }
+  function segBind(id, onChange) {
+    var el = $(id); if (!el) return;
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      [].forEach.call(el.children, function (x) { x.classList.toggle('on', x === b); });
+      if (onChange) onChange(b.getAttribute('data-v'));
+    });
+  }
+  function segVal(id) { var el = $(id); if (!el) return null; var b = el.querySelector('button.on'); return b ? b.getAttribute('data-v') : null; }
+  function trackItems() { return tracks.map(function (t) { return [t.name, t.name.replace(/\+/g, ' / ')]; }); }
+  function missingDetailsHtml(p) {
+    var h = '';
+    if (!p.gender) h += '<div class="lbl">מין</div>' + segHtml('shG', [['ב', 'בן'], ['נ', 'בת']], '');
+    if (TRACKS && !trackBy[p.track]) h += '<div class="lbl">מסלול</div>' + segHtml('shT', trackItems(), '', true);
+    return h;
+  }
+  function takeDetails(p) {
+    if (!p.gender) { var g = segVal('shG'); if (!g) { toast('בחרו בן או בת'); return false; } p.gender = g; }
+    if (TRACKS && !trackBy[p.track]) { var t = segVal('shT'); if (!t) { toast('בחרו מסלול'); return false; } p.track = t; }
+    return true;
+  }
+
+  function regSheet(p, presetNum) {
+    var e = p.e, cur = e && e[0] > 0 ? e[0] : 0;
+    var sub = [teamWord(p) || ('צוות ' + p.team), genderWord(p.gender), TRACKS ? p.track : '', e && e[0] < 0 ? 'נבחן בתחנה' : ''].filter(Boolean).join(' · ');
+    openSheet('<h3>' + esc(p.name) + '</h3><div class="s">' + esc(sub) + '</div>' + missingDetailsHtml(p) +
+      '<input class="bigIn" id="shNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="מספר סיום" autocomplete="off" value="' + (presetNum || cur || '') + '">' +
+      '<div class="note hidden" id="shNote"></div>' +
+      '<div class="lbl">סימון</div>' + segHtml('shMark', (L.marks || [['', 'רגיל']]).map(function (m) { return [m[0], m[1]]; }), e ? e[4] || '' : '') +
+      '<button class="primary" id="shSave">שמירה</button>' +
+      (cur ? '<button class="ghost danger" id="shDel">מחיקת הרישום</button>' : ''), presetNum ? null : '#shNum');
+    segBind('shG'); segBind('shT'); segBind('shMark');
+    var check = function () {
+      $('shNum').value = $('shNum').value.replace(/[^0-9]/g, '');
+      var n = Number($('shNum').value), other = byNum[n] && n !== cur ? byNum[n] : null, msg = '';
+      if (other) msg = 'מספר ' + n + ' רשום ל' + other[1] + '. שמירה תשאל אם להחליף.';
+      else if (n && timed && n > timed) msg = 'למספר ' + n + ' עוד אין זמן בטיימר. בדקו שהמספר נכון.';
+      $('shNote').textContent = msg; $('shNote').classList.toggle('hidden', !msg);
+      $('shSave').disabled = !(n >= 1 && n <= 400);
+    };
+    $('shNum').addEventListener('input', check); check();
+    $('shNum').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') doSave(false); });
+    var doSave = function (force) {
+      if (saving || $('shSave').disabled || !takeDetails(p)) return;
+      var ent = { num: Number($('shNum').value), name: p.name, team: p.team, gender: p.gender, mark: segVal('shMark') || '', prevNum: cur, force: !!force };
+      if (cur) ent.prevName = p.name;
+      if (TRACKS) ent.track = p.track;
+      saving = true; $('shSave').disabled = true; $('shSave').textContent = 'שומר...';
+      google.script.run
+        .withSuccessHandler(function (r) {
+          saving = false; if ($('shSave')) { $('shSave').textContent = 'שמירה'; $('shSave').disabled = false; }
+          if (r && r.state) setState(r.state);
+          if (r && r.ok) {
+            if (!roster.some(function (x) { return x[0] === p.name && String(x[1]) === p.team; })) roster.push([p.name, p.team, p.gender, p.track || '']);
+            closeSheet(); toast(p.name + ' · מספר ' + ent.num); return;
+          }
+          if (r && r.reason === 'num_taken') { if (confirm('מספר ' + ent.num + ' רשום ל' + r.by + '. להחליף אותו ב' + p.name + '?')) doSave(true); }
+          else if (r && r.reason === 'cadet_taken') { if (confirm(p.name + ' כבר רשום כמספר ' + r.num + '. להעביר למספר ' + ent.num + '?')) doSave(true); }
+          else if (r && r.reason === 'moved') { toast('הרישום השתנה בטלפון אחר. בדקו ונסו שוב'); closeSheet(); }
+          else toast(r && r.reason === 'bad_team' ? 'אין צוות כזה' : r && r.reason === 'bad_track' ? 'בחרו מסלול' : 'לא נשמר, בדקו את הפרטים');
+        })
+        .withFailureHandler(function () {
+          saving = false; if ($('shSave')) { $('shSave').textContent = 'שמירה'; $('shSave').disabled = false; }
+          toast('אין חיבור, לא נשמר. נסו שוב');
+        })
+        .saveEntryB(BAT, ent);
+    };
+    $('shSave').addEventListener('click', function () { doSave(false); });
+    if ($('shDel')) $('shDel').addEventListener('click', function () {
+      if (saving || !confirm('למחוק את הרישום של ' + p.name + ' (מספר ' + cur + ')? גם ' + (L.manual || 'התוצאות') + ' שלו יימחקו.')) return;
+      saving = true;
+      google.script.run
+        .withSuccessHandler(function (r) { saving = false; if (r && r.state) setState(r.state); closeSheet(); toast('הרישום נמחק'); })
+        .withFailureHandler(function () { saving = false; toast('אין חיבור, לא נמחק'); })
+        .removeEntryB(BAT, cur, p.name);
+    });
+  }
+
+  function whoSheet(n) {
+    openSheet('<h3>מספר ' + n + '</h3><div class="s">מי קיבל את המספר הזה?</div>' +
+      '<input id="shQ" type="search" placeholder="חיפוש שם" autocomplete="off"><div class="pick" id="shPick"></div>' +
+      '<button class="addRow" id="shNew">+ שם שלא ברשימה</button>', '#shQ');
+    var list = [];
+    var draw = function () {
+      var q = $('shQ').value.trim();
+      list = people(q, !!q || !MYTEAM).filter(function (p) { return !hasNum(p); });
+      $('shPick').innerHTML = list.length ? '<div class="list">' + rowsOf(list, function (p, i) {
+        return '<button class="row" data-p="' + i + '"><span><div class="nm">' + esc(p.name) + '</div><div class="s">' + esc(['צוות ' + p.team, TRACKS ? p.track : ''].filter(Boolean).join(' · ')) + '</div></span></button>';
+      }) + '</div>' : '<div class="empty">' + (q ? 'לא נמצא. אפשר להוסיף שם חדש.' : 'כולם כבר רשומים') + '</div>';
+    };
+    $('shQ').addEventListener('input', draw); draw();
+    $('shPick').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) regSheet(personFrom(b, list), n); });
+    $('shNew').addEventListener('click', function () { newSheet('reg', n, $('shQ').value.trim()); });
+  }
+
+  function stationSheet(p) {
+    var idx = stIdx, d = defs()[idx];
+    var old = valOf(p.e, idx);
+    var sub = [teamWord(p), genderWord(p.gender), TRACKS ? p.track : '', p.e ? (p.e[0] > 0 ? 'מספר ' + p.e[0] : 'ממתין לריצה') : ''].filter(Boolean).join(' · ');
+    openSheet('<h3>' + esc(p.name) + '</h3><div class="s">' + esc(sub) + '</div>' + missingDetailsHtml(p) +
+      '<div class="lbl" id="shLbl"></div>' +
+      '<input class="bigIn" id="shVal" inputmode="' + (d.sec ? 'decimal' : 'numeric') + '" placeholder="' + (d.sec ? 'שניות' : 'חזרות') + '" autocomplete="off" value="' + esc(old) + '">' +
+      '<div class="vrow"><span id="shGr"></span><span class="note info" id="shOld" style="margin:0"></span></div><div id="sScale"></div>' +
+      '<button class="primary" id="shSave">שמור והבא</button>', '#shVal');
+    var upd = function () {
+      var t = thOf(p), th = t && t[d.key];
+      $('shLbl').textContent = defLabel(d, t) + (thText(d, th) ? ' · ' + thText(d, th) : '');
+      var v = parseVal(idx, $('shVal').value), g = v === null ? 'לא תקין' : gradeOf(p, idx, v);
+      $('shGr').className = g ? 'pill ' + gradeCls(g) : ''; $('shGr').textContent = g;
+      $('shOld').textContent = old !== '' ? 'קודם: ' + old : '';
+      renderScale($('sScale'), d, th, v === null ? '' : v);
+      $('shSave').disabled = saving || v === null || v === '';
+    };
+    segBind('shG', function (g) { p.gender = g; upd(); });
+    segBind('shT', function (t) { p.track = t; upd(); });
+    $('shVal').addEventListener('input', upd); upd();
+    var save = function () {
+      var v = parseVal(idx, $('shVal').value);
+      if (saving || v === null || v === '' || !takeDetails(p)) return;
+      if (odd(idx, v) && !confirm('התוצאה ' + v + ' חריגה. לשמור בכל זאת?')) return;
+      var g = gradeOf(p, idx, v);
+      $('shSave').disabled = true; $('shSave').textContent = 'שומר...';
+      var pos = stList.indexOf(p);
+      saveFor(p, idx, v, function (ok) {
+        if (!ok) { if ($('shSave')) { $('shSave').textContent = 'שמור והבא'; upd(); } return; }
+        toast(p.name + ' · ' + v + (g ? ' · ' + g : ''));
+        renderSt();
+        var next = null;
+        for (var k = 1; k <= stList.length && !next; k++) {
+          var c = stList[(Math.max(pos, 0) + k) % stList.length];
+          if (c && c.name !== p.name && valOf(c.e, idx) === '') next = c;
+        }
+        if (next) stationSheet(next); else { closeSheet(); toast('כולם ברשימה קיבלו תוצאה'); }
+      });
+    };
+    $('shVal').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') save(); });
+    $('shSave').addEventListener('click', save);
+  }
+
+  function newSheet(mode, presetNum, presetName) {
+    openSheet('<h3>שם חדש</h3><div class="s">' + (mode === 'reg' ? 'נרשם עם מספר הסיום' : 'נרשם עכשיו, והמספר יתחבר כשיירשם בסיום') + '</div>' +
+      '<input id="nName" placeholder="שם מלא" autocomplete="off" value="' + esc(presetName || '') + '">' +
+      '<div class="lbl">צוות</div><input id="nTeam" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="מספר צוות" autocomplete="off" value="' + esc(MYTEAM) + '">' +
+      '<div class="note hidden" id="nNote"></div>' +
+      '<div class="lbl">מין</div>' + segHtml('nG', [['ב', 'בן'], ['נ', 'בת']], '') +
+      (TRACKS ? '<div class="lbl">מסלול</div>' + segHtml('nT', trackItems(), '', true) : '') +
+      (mode === 'reg' ? '<div class="lbl">מספר סיום</div><input class="bigIn" id="nNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="' + (presetNum || '') + '">' : '') +
+      '<button class="primary" id="nSave">' + (mode === 'reg' ? 'שמירה' : 'הוספה והמשך לתוצאה') + '</button>', '#nName');
+    segBind('nG'); segBind('nT');
+    var teamOk = function () {
+      var t = $('nTeam').value.replace(/[^0-9]/g, ''); $('nTeam').value = t;
+      var ok = !!teams[t];
+      $('nNote').textContent = t && !ok ? 'אין צוות כזה' : ''; $('nNote').classList.toggle('hidden', !(t && !ok));
+      return ok;
+    };
+    $('nTeam').addEventListener('input', teamOk);
+    $('nSave').addEventListener('click', function () {
+      var p = { name: $('nName').value.trim().replace(/\s+/g, ' '), team: $('nTeam').value.trim(), gender: segVal('nG') || '', track: TRACKS ? segVal('nT') || '' : '', e: null };
+      if (!p.name) { toast('הקלידו שם מלא'); return; }
+      if (!teamOk()) { toast('בדקו את מספר הצוות'); return; }
+      if (!p.gender) { toast('בחרו בן או בת'); return; }
+      if (TRACKS && !p.track) { toast('בחרו מסלול'); return; }
+      p.e = byKey[key(p.name, p.team)] || null;
+      if (mode === 'reg') {
+        var n = Number(($('nNum').value || '').replace(/[^0-9]/g, ''));
+        if (!(n >= 1 && n <= 400)) { toast('הקלידו מספר סיום'); return; }
+        regSheet(p, n); return;
+      }
+      saving = true; $('nSave').disabled = true;
+      ensureEntry(p, function (e) {
+        saving = false;
+        if (!e) { if ($('nSave')) $('nSave').disabled = false; return; }
+        if (!roster.some(function (x) { return x[0] === p.name && String(x[1]) === p.team; })) roster.push([p.name, p.team, p.gender, p.track || '']);
+        stationSheet(p);
+      });
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-add]'); if (!b) return;
+    newSheet(b.getAttribute('data-add'), 0, '');
   });
+
+
+  var exporting = false;
+  function exportSheet() {
+    var email = ''; try { email = localStorage.getItem(EKEY) || ''; } catch (e) {}
+    openSheet('<h3>ייצוא לאקסל</h3><div class="s">קובץ עם כל הלשוניות של ' + esc(L.unit || '') + '</div>' +
+      '<input id="xMail" type="email" inputmode="email" dir="ltr" placeholder="מייל לשליחה" autocomplete="email" autocapitalize="off" value="' + esc(email) + '">' +
+      '<button class="primary" id="xSend">שליחה למייל</button><button class="ghost" id="xDl">הורדה לטלפון</button>' +
+      '<button class="ghost hidden" id="xReady" style="background:var(--okBg);color:var(--ok)"></button><div class="note hidden" id="xNote"></div>');
+    var note = function (t, ok) { $('xNote').textContent = t; $('xNote').className = 'note' + (ok ? ' info' : '') + (t ? '' : ' hidden'); };
+    var busy = function (on, btn, text) { exporting = on; $('xSend').disabled = on; $('xDl').disabled = on; if (btn) btn.textContent = text; };
+    var file = null;
+    $('xSend').addEventListener('click', function () {
+      if (exporting) return;
+      var m = $('xMail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { note('צריך כתובת מייל תקינה'); return; }
+      try { localStorage.setItem(EKEY, m); } catch (e) {}
+      busy(true, $('xSend'), 'שולח...'); note('');
+      google.script.run
+        .withSuccessHandler(function (r) { busy(false, $('xSend'), 'שליחה למייל'); note(r && r.ok ? 'הקובץ נשלח ל-' + r.sent : 'כתובת מייל לא תקינה', r && r.ok); })
+        .withFailureHandler(function (err) { busy(false, $('xSend'), 'שליחה למייל'); note('השליחה נכשלה' + (err && err.message ? ': ' + err.message : '') + '. נסו שוב'); })
+        .exportResultsB(BAT, m);
+    });
+    $('xDl').addEventListener('click', function () {
+      if (exporting) return;
+      busy(true, $('xDl'), 'מכין קובץ...'); note(''); $('xReady').classList.add('hidden');
+      google.script.run
+        .withSuccessHandler(function (r) {
+          busy(false, $('xDl'), 'הורדה לטלפון');
+          if (!r || !r.ok) { note('לא הצלחתי להכין קובץ'); return; }
+          var bin = atob(r.data), arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          file = { name: r.name, blob: new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) };
+          $('xReady').textContent = 'הקובץ מוכן: לחצו לשמירה או שיתוף'; $('xReady').classList.remove('hidden');
+        })
+        .withFailureHandler(function (err) { busy(false, $('xDl'), 'הורדה לטלפון'); note('הכנת הקובץ נכשלה' + (err && err.message ? ': ' + err.message : '') + '. נסו שוב'); })
+        .exportResultsB(BAT, '');
+    });
+    $('xReady').addEventListener('click', function () {
+      if (!file) return;
+      var f = null; try { f = new File([file.blob], file.name, { type: file.blob.type }); } catch (e) {}
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: file.name }).catch(function (err) { if (!err || err.name !== 'AbortError') saveLink(); });
+        return;
+      }
+      saveLink();
+    });
+    function saveLink() {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(file.blob); a.download = file.name; a.target = '_blank';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+      note('הקובץ נשמר בהורדות', true);
+    }
+  }
+
+  function resetAll() {
+    if (saving || exporting) return;
+    if (!confirm('לאפס את ' + L.unit + ' למדידה הבאה?\n\nכדאי קודם לייצא את התוצאות לאקסל. יישמר עותק ארכיון בדרייב, ואז יימחקו ' + entries.length + ' רשומים, התחנות, הזמנים והזינוקים. מאגר השמות נשאר.')) return;
+    var typed = prompt('כדי לאשר, כתבו את השם: ' + BAT_NAME);
+    if (typed === null) return;
+    if (typed.trim() !== BAT_NAME) { toast('השם לא תואם, לא אופס'); return; }
+    saving = true; toast('מאפס...');
+    google.script.run
+      .withSuccessHandler(function (r) {
+        saving = false;
+        if (!r || !r.ok) { toast('לא אופס'); return; }
+        setState(r.state); renderView(); toast('אופס. הארכיון נשמר בדרייב');
+      })
+      .withFailureHandler(function (err) { saving = false; toast('האיפוס נכשל' + (err && err.message ? ': ' + err.message : '')); })
+      .resetFromAppB(BAT, typed.trim());
+  }
+
+
+  var VIEWS = { reg: 'vReg', station: 'vSt', team: 'vTeam', fin: 'vFin', res: 'vRes' };
+  function renderView() {
+    if (!loaded && view !== 'res') { if (view === 'reg') renderReg(); if (view === 'station') renderSt(); if (view === 'fin') renderFin(); return; }
+    if (view === 'reg') renderReg();
+    else if (view === 'station') renderSt();
+    else if (view === 'team') renderTable();
+    else if (view === 'fin') renderFin();
+    else if (view === 'res') renderRes();
+    if (SHELL && SHELL.counts) SHELL.counts({ noNum: people('').filter(function (p) { return !hasNum(p); }).length, noName: missingNums(400).length });
+  }
+  function show(v) {
+    if (!VIEWS[v]) v = 'reg';
+    if (v === view) { renderView(); return; }
+    closeSheet();
+    view = v;
+    for (var k in VIEWS) {
+      var el = $(VIEWS[k]);
+      el.classList.toggle('hidden', k !== v);
+      el.classList.remove('view');
+    }
+    var cur = $(VIEWS[v]); void cur.offsetWidth; cur.classList.add('view');
+    window.scrollTo(0, 0);
+    if (v === 'team') renderTable(true); else renderView();
+  }
+  function setTeam(t) { MYTEAM = t || ''; renderView(); if (view === 'team') renderTable(true); }
+
+  window.NAMES = { show: show, closeSheet: closeSheet, openExport: exportSheet, reset: resetAll, setTeam: setTeam };
+
+
+  show((location.hash || '#reg').slice(1));
   google.script.run
     .withSuccessHandler(function (r) {
       teams = r.teams || {}; companies = r.companies || []; roster = r.roster || [];
       tracks = r.tracks || []; trackBy = {}; TH = r.th || null;
       tracks.forEach(function (t) { trackBy[t.name] = t; });
-      if (company && companies.indexOf(company) < 0) company = '';
-      loaded = true; renderTracks(); renderMode(); renderStationPick(); setState(r); renderComp(); resetForm(); renderMissing();
-      var h = location.hash.replace('#', '');
-      if (h === 'station' || h === 'table') setTab(h);
+      loaded = true; setState(r); renderStPick(); renderView(); if (view === 'team') renderTable(true);
     })
-    .withFailureHandler(function () { setStatus('לא הצלחתי לטעון. בדוק חיבור ורענן את הדף.', true); })
+    .withFailureHandler(function () { setStatus('לא הצלחתי לטעון. בדקו חיבור ונסו שוב.', true); })
     .getInitB(BAT);
 
   setInterval(function () {
     if (!loaded || saving || document.visibilityState !== 'visible') return;
     google.script.run.withSuccessHandler(function (s) {
       if (saving || !s) return;
-      if (JSON.stringify(s.entries) === JSON.stringify(entries) && s.timed === timed && !(s.th && TH && s.th.mode !== TH.mode)) return;
-      setState(s); renderList(); renderMissing(); renderNext(); check();
+      var mode = TH && TH.mode;
+      if (JSON.stringify(s.entries) === JSON.stringify(entries) && s.timed === timed && !(s.th && s.th.mode !== mode)) return;
+      setState(s);
+      if (!$('sheet').classList.contains('on')) renderView();
     }).getStateB(BAT);
   }, 6000);
-
-  renderComp(); check();
 </script>
 </body>
 </html>

@@ -63,6 +63,7 @@
   #done{text-align:center;padding:22px 10px}
   #done b{display:block;font-size:22px;margin-bottom:4px}
   #done span{color:var(--sec);font-size:15px}
+  #toFin{display:block;width:100%;margin-top:16px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:15px}
   .batLink{display:inline-block;font-size:13px;color:var(--blue);text-decoration:none;margin-top:2px}
   #cd{text-align:center;padding:4px 0 2px}
   #cdNum{font-size:96px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--red)}
@@ -206,6 +207,7 @@
     $('chips').innerHTML = html;
   }
 
+  function inShell() { try { return window.parent !== window && !!window.parent.SHELL; } catch (e) { return false; } }
   function render() {
     var started = startedCount() > 0, running = started && !state.ended;
     var sel = groups.filter(function (g) { return selected[g] && !state.starts[g]; });
@@ -228,7 +230,8 @@
     $('reset').classList.toggle('hidden', !state.ended);
     $('done').classList.toggle('hidden', !state.ended);
     if (state.ended) {
-      $('done').innerHTML = '<b>המדידה הסתיימה</b><span>' + state.finishes.length + ' סיומים, ' + startedCount() + ' זינוקים</span>';
+      $('done').innerHTML = '<b>המדידה הסתיימה</b><span>' + state.finishes.length + ' סיומים, ' + startedCount() + ' זינוקים</span>' +
+        (inShell() ? '<button id="toFin">לרשימת הסיומים</button>' : '');
     }
     var html = '', b0 = base();
     for (var i = state.finishes.length - 1; i >= 0 && i >= state.finishes.length - 60; i--) {
@@ -236,7 +239,7 @@
     }
     $('list').innerHTML = html || '<div class="empty">כאן יופיעו הסיומים, עם הזמן מהזינוק הראשון</div>';
     $('groupsOut').textContent = started ? startedCount() + (startedCount() === 1 ? ' קבוצה יצאה' : ' קבוצות יצאו') : '';
-    $('clockSub').textContent = started ? state.finishes.length + ' סיימו' : '';
+    $('clockSub').textContent = started ? state.finishes.length + ' סיימו' + (inShell() ? ' · ' + $('groupsOut').textContent : '') : '';
     renderChips(); renderClock();
   }
   function renderClock() {
@@ -392,6 +395,9 @@
   });
 
   document.addEventListener('visibilitychange', function () { if (startedCount() && !state.ended) keepAwake(); });
+  $('done').addEventListener('click', function (e) {
+    if (e.target.id === 'toFin') try { window.parent.SHELL.tab('fin'); } catch (err) {}
+  });
 
   $('batLink').textContent = L.unit;
   try { load(); } catch (e) {}

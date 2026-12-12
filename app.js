@@ -10,12 +10,16 @@ var APP = (function () {
   var session = null;
   try { session = JSON.parse(get(SKEY) || 'null'); } catch (e) {}
   var page = (location.pathname.match(/(timer|names)\.html$/) || [])[1] || 'home';
+  // הדפים (טיימר, רישום) מוצגים בתוך המעטפת. מי שפותח אותם ישירות עובר למעטפת.
+  var EMBED = false;
+  try { EMBED = window.parent !== window && !!window.parent.APP; } catch (e) {}
+  if (EMBED) document.documentElement.classList.add('embed');
   function current() {
     if (!session || !session.battalions) return null;
     return session.battalions.filter(function (x) { return x.b === session.b; })[0] || null;
   }
   var cur = current();
-  if (page !== 'home' && !cur) location.replace('./');
+  if (page !== 'home' && !EMBED) location.replace('./');
 
   function post(body) {
     return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(function (r) {
@@ -68,14 +72,15 @@ var APP = (function () {
           call(name, args).then(function (r) { ok(r); }, function (e) {
             // בטיימר לא יוצאים מהמסך באמצע ריצה: הזמנים נשמרים בטלפון, ומוצגת אזהרה
             if (e.denied && e.message !== 'locked' && page !== 'timer') {
-              if (e.message !== 'locked') logout();
+              logout();
+              try { if (EMBED) { window.parent.SHELL.denied(e.message); return; } } catch (err) {}
               location.replace('./?login=' + encodeURIComponent(e.message));
               return;
             }
             fail(e);
             if (e.denied && page === 'timer') {
               var st = document.getElementById('status');
-              if (st) { st.textContent = 'קוד הגישה הוחלף. הזמנים שמורים בטלפון. כנס מחדש מהמסך הראשי כדי לשלוח אותם.'; st.className = 'warn'; }
+              if (st) { st.textContent = 'קוד הגישה הוחלף. הזמנים שמורים בטלפון. צאו מההגדרות למעלה, היכנסו בקוד החדש, והם יישלחו.'; st.className = 'warn'; }
             }
           });
         };
@@ -92,7 +97,7 @@ var APP = (function () {
     }
   });
 
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && !EMBED) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
