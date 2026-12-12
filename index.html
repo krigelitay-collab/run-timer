@@ -53,9 +53,8 @@
   .opt .ic{width:48px;height:48px;border-radius:15px;background:var(--l1);display:grid;place-items:center;flex:none;font-weight:800;font-size:19px}
   .opt .ic svg{width:24px;height:24px}
   .opt.tall{min-height:112px}
-  .opt.lime{background:var(--lime)}
-  .opt.lime .ic{background:rgba(15,59,44,.12)}
-  .opt.cur{box-shadow:inset 0 0 0 2.5px var(--ink)}
+  .opt.cur{background:var(--lime);box-shadow:inset 0 0 0 2.5px var(--ink)}
+  .opt.cur .ic{background:rgba(15,59,44,.12)}
   .opt .chk{margin-inline-start:auto;font-size:13px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:3px 10px;flex:none}
   .teams{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
   .teams button{height:60px;border-radius:16px;background:var(--card);font-size:21px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -102,9 +101,9 @@
   #sApp.sheet #topDim{opacity:1;pointer-events:auto}
 
   /* גיליון ההגדרות */
-  #dim{position:absolute;inset:0;background:rgba(10,30,20,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+  #dim{position:absolute;inset:0;background:rgba(10,30,20,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
   #dim.on{opacity:1;pointer-events:auto}
-  #set{position:absolute;inset-inline:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .34s var(--ease);z-index:11;max-height:90%;overflow:auto}
+  #set{position:absolute;inset-inline:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .24s var(--ease);z-index:11;max-height:90%;overflow:auto}
   #set.on{transform:none}
   .grab{width:42px;height:5px;border-radius:3px;background:var(--l3);margin:0 auto 14px}
   #set h3{font-size:26px;font-weight:800}
@@ -167,7 +166,7 @@
       <h1>מה התפקיד שלך?</h1>
       <p class="sub">כל תפקיד רואה רק את מה שהוא צריך</p>
       <div class="opts">
-        <button class="opt tall lime" data-role="timer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg></span><span><b id="roleTimer">מדידת זמנים</b><small>זינוק, טיימר ומספרי סיום</small></span></button>
+        <button class="opt tall" data-role="timer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg></span><span><b id="roleTimer">מדידת זמנים</b><small>זינוק, טיימר ומספרי סיום</small></span></button>
         <button class="opt tall" data-role="cmd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M16 16l2 2 4-4"/></svg></span><span><b id="roleCmd">רישום ותחנות</b><small>תחנות ורישום של הצוות שלך</small></span></button>
       </div>
     </div>
@@ -299,7 +298,7 @@
     $('batQ').textContent = s.ask || 'בוחרים מהרשימה';
     $('batOpts').innerHTML = (s.battalions || []).map(function (x) {
       var on = x.b === s.b;
-      return '<button class="opt' + (on ? ' cur' : '') + '" data-b="' + esc(x.b) + '"><span class="ic">' + esc(x.name.charAt(0)) + '</span><span><b>' + esc(x.name) + '</b>' +
+      return '<button class="opt' + (on ? ' cur' : '') + '" data-b="' + esc(x.b) + '"><span class="ic">' + esc(x.name.slice(0, 2)) + '</span><span><b>' + esc(x.name) + '</b>' +
         (x.labels && x.labels.kindText ? '<small>' + esc(x.labels.kindText) + '</small>' : '') + '</span>' + (on ? '<span class="chk">נבחר</span>' : '') + '</button>';
     }).join('');
   }
@@ -329,13 +328,16 @@
       var m = b.getAttribute('data-mode'), bat = APP.session.b;
       var done = function () { setup.modeB = bat; setup.modeVal = m; setup.modeValB = bat; saveSetup(); advance(); };
       if (m === shownMode) { done(); return; }
-      if (shownMode && !confirm('לעבור ל' + m + '? הספים ישתנו בכל הטלפונים.')) return;
+      if (shownMode) { APP.ask({ title: 'לעבור ל' + m + '?', text: 'הספים ישתנו בכל הטלפונים.', ok: 'כן, לעבור' }, function (ok) { if (ok) setMode(); }); return; }
+      setMode();
+      function setMode() {
       b.style.opacity = .6;
       APP.call('setModeB', [m]).then(function (r) {
         b.style.opacity = '';
         if (!r || !r.ok) { toast('לא השתנה'); return; }
         shownMode = m; reloadNames(); toast('נקבע: ' + m); done();
       }, function () { b.style.opacity = ''; toast('אין חיבור, לא השתנה. נסו שוב'); });
+      }
     });
   });
 
@@ -388,11 +390,12 @@
   // לכל תפקיד שלוש לשוניות: [מזהה, שם, אייקון, מסגרת, תצוגה בתוך הדף, מונה]
   function tabsFor() {
     if (setup.role === 'timer') return [['timer', 'טיימר', IC.timer, 'timer', '', ''], ['fin', 'סיומים', IC.list, 'names', 'fin', 'noName'], ['res', 'תוצאות', IC.chart, 'names', 'res', '']];
-    return [['station', 'תחנות', IC.st, 'names', 'station', ''], ['reg', 'רישום', IC.reg, 'names', 'reg', 'noNum'], ['team', setup.team ? 'הצוות שלי' : 'טבלה', IC.team, 'names', 'team', '']];
+    return [['reg', 'רישום', IC.reg, 'names', 'reg', 'noNum'], ['station', 'תחנות', IC.st, 'names', 'station', ''], ['team', setup.team ? 'הצוות שלי' : 'טבלה', IC.team, 'names', 'team', '']];
   }
   var tab = '', counts = {}, frames = {};
   function enterApp() {
     var t = tabsFor();
+    if (!tab && setup.tab) tab = setup.tab;
     if (!t.some(function (x) { return x[0] === tab; })) tab = t[0][0];
     if (setup.role !== 'timer' && frames.timer) { frames.timer.remove(); delete frames.timer; }
     drawCtx(); drawTabs(); showTab(tab, true);
@@ -427,11 +430,17 @@
   }
   function showTab(id) {
     var t = tabsFor().filter(function (x) { return x[0] === id; })[0]; if (!t) return;
-    tab = id; drawTabs();
+    tab = id; drawTabs(); setup.tab = id; saveSetup();
     var f = frame(t[3], t[4]);
     for (var k in frames) frames[k].classList.toggle('on', frames[k] === f);
     if (t[3] === 'names') whenNames(function (N) { if (tab === id) N.show(t[4]); });
     else { $('shStatus').textContent = ''; }
+  }
+  // מדידה פתוחה בטיימר של הטלפון הזה: מספר הסיומים, או -1
+  function openRun() {
+    var c = cur(); if (!c) return -1;
+    try { var t = JSON.parse(localStorage.getItem('rtTimerV3_' + c.b) || 'null'); if (t && t.session && !t.ended && Object.keys(t.starts || {}).length) return (t.finishes || []).length; } catch (e) {}
+    return -1;
   }
   function dropFrames() { for (var k in frames) frames[k].remove(); frames = {}; counts = {}; }
   function reloadNames() { if (frames.names) { frames.names.remove(); delete frames.names; } }
@@ -442,6 +451,7 @@
     status: function (t, warn) { if (frames.names && frames.names.classList.contains('on')) { $('shStatus').textContent = t; $('shStatus').className = warn ? 'warn' : ''; } },
     counts: function (c) { counts = c || {}; drawTabs(); },
     tab: function (id) { showTab(id); },
+    resetTimer: function () { if (frames.timer) { frames.timer.remove(); delete frames.timer; } if (tab === 'timer') showTab('timer'); },
     denied: function (msg) { APP.logout(); location.replace('./?login=' + encodeURIComponent(msg || '')); }
   };
   $('topDim').addEventListener('click', function () { var n = namesWin(); if (n && n.NAMES) n.NAMES.closeSheet(); });
@@ -471,8 +481,10 @@
     closeSet();
     var x = b.getAttribute('data-x');
     if (x === 'out') {
-      if (!confirm('לצאת במכשיר הזה? בכניסה הבאה צריך קוד גישה.')) return;
-      APP.logout(); dropFrames(); setup = {}; saveSetup(); showLogin(''); return;
+      var run = openRun();
+      APP.ask({ title: 'לצאת מהאפליקציה?', text: (run >= 0 ? 'הטיימר עדיין רץ (' + run + ' סיומים). הזמנים יישמרו בטלפון, אבל לא יישלחו עד הכניסה הבאה.\n\n' : '') + 'בכניסה הבאה צריך שוב קוד גישה.', ok: 'יציאה', danger: run >= 0 },
+        function (ok) { if (!ok) return; APP.logout(); dropFrames(); setup = {}; saveSetup(); showLogin(''); });
+      return;
     }
     if (x === 'export') {
       // הייצוא בדף הרישום: מציגים אותו ופותחים שם את הגיליון
@@ -514,7 +526,10 @@
       else { $('loginMsg').textContent = 'אין חיבור לשרת. בכניסה הראשונה צריך קליטה.'; $('loginMsg').className = 'bad'; }
     });
   }
-  $('codeIn').addEventListener('input', function () { $('loginBtn').disabled = !$('codeIn').value.trim(); });
+  $('codeIn').addEventListener('input', function () {
+    $('loginBtn').disabled = !$('codeIn').value.trim();
+    if ($('loginMsg').className === 'bad') { $('loginMsg').textContent = 'הקלידו את קוד הגישה שקיבלתם'; $('loginMsg').className = ''; }
+  });
   $('codeIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
   $('loginBtn').addEventListener('click', login);
 

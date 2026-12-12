@@ -80,6 +80,9 @@
   #clock.idle{color:var(--seg)}
   #clockSub{font-size:15px;text-align:left;line-height:1.4;color:var(--sec)}
   #status{margin:0 2px 8px}
+  #status.alert{background:var(--red);color:#fff;font-weight:700;font-size:15px;border-radius:16px;padding:12px 14px;line-height:1.4}
+  #finishBtn.hit{animation:hit .28s ease-out}
+  @keyframes hit{0%{box-shadow:0 0 0 0 rgba(15,59,44,.55)}100%{box-shadow:0 0 0 22px rgba(15,59,44,0)}}
   .sh{margin:4px 2px 8px}
   .card{border-radius:20px}
   .chip{background:var(--seg)}
@@ -184,7 +187,16 @@
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function startedCount() { return Object.keys(state.starts).length; }
-  function setStatus(text, warn) { $('status').textContent = text; $('status').className = warn ? 'warn' : ''; }
+  function setStatus(text, warn) {
+    if (state.localOnly) { $('status').textContent = LOCAL_MSG; $('status').className = 'alert'; return; }
+    $('status').textContent = text; $('status').className = warn === 'alert' ? 'alert' : warn ? 'warn' : '';
+  }
+  var LOCAL_MSG = 'הזמנים של המדידה הזו לא נשלחים לגיליון (הוא אופס, או שיש בו מדידה אחרת). הם שמורים רק בטלפון הזה. למדידה חדשה: סיום מדידה ואז מדידה חדשה.';
+  var askOpen = false;
+  function ask(o, cb) {
+    if (window.APP && APP.ask) { APP.ask(o, cb); return; }
+    cb(confirm((o.title || '') + '\n' + (o.text || '')));
+  }
 
   function companyGroups() {
     return groups.filter(function (g) { return g.indexOf(L.company) === 0 && !state.starts[g]; });
@@ -252,7 +264,7 @@
   function requestSync() { dirty = true; state.pending = true; save(); setTimeout(doSync, 300); }
 
   function doSync() {
-    if (syncing || !dirty || !state.session || state.localOnly) return;
+    if (syncing || askOpen || !dirty || !state.session || state.localOnly) return;
     syncing = true; dirty = false;
     setStatus('שולח לגיליון...', false);
     var starts = {}, b0 = base();
@@ -267,14 +279,15 @@
           if (dirty) doSync();
         } else if (r && r.reason === 'reset') {
           state.localOnly = true; force = false; dirty = false; save(); render();
-          setStatus('הגיליון אופס. הזמנים של המדידה הזו נשארו רק בטלפון. למדידה חדשה: סיום מדידה ואז מדידה חדשה.', true);
+          setStatus(LOCAL_MSG, 'alert'); buzz(600);
         } else if (r && r.reason === 'has_data') {
-          if (confirm('בגיליון כבר יש ' + r.count + ' זמנים ממדידה אחרת (אולי מטלפון אחר).\n\nאישור = למחוק אותם ולשלוח את הזמנים מהטלפון הזה.\nביטול = להשאיר את הגיליון, והזמנים נשמרים רק בטלפון הזה.')) {
-            force = true; dirty = true; doSync();
-          } else {
+          askOpen = true;
+          ask({ title: 'בגיליון יש מדידה אחרת', text: 'יש בו כבר ' + r.count + ' זמנים, אולי מטלפון אחר. לשלוח לשם את הזמנים מהטלפון הזה ולמחוק את מה שיש שם?', ok: 'כן, לשלוח מכאן', cancel: 'לא, להשאיר את הגיליון', danger: true }, function (ok) {
+            askOpen = false;
+            if (ok) { force = true; dirty = true; doSync(); return; }
             state.localOnly = true; save(); render();
-            setStatus('הזמנים נשמרים רק בטלפון הזה. הגיליון לא השתנה.', true);
-          }
+            setStatus(LOCAL_MSG, 'alert');
+          });
         } else {
           dirty = true; setStatus('שגיאה בשליחה, מנסה שוב', true);
         }
@@ -336,7 +349,7 @@
       if (armed === g) {
         armed = null; delete state.starts[g]; save(); requestSync();
       } else {
-        armed = g; armTimer = setTimeout(function () { armed = null; render(); }, 3000);
+        armed = g; armTimer = setTimeout(function () { armed = null; render(); }, 5000);
       }
     } else {
       armed = null; selected[g] = !selected[g];
@@ -366,9 +379,10 @@
     e.preventDefault();
     if (!startedCount() || state.ended || state.finishes.length >= MAX) return;
     var now = Date.now();
-    if (now - lastTap < 400) return;
+    if (now - lastTap < 200) return;
     lastTap = now;
     state.finishes.push(now);
+    var fb = $('finishBtn'); fb.classList.remove('hit'); void fb.offsetWidth; fb.classList.add('hit');
     save(); render(); buzz(); requestSync();
   });
 
@@ -379,7 +393,7 @@
         clearTimeout(timer); btn.classList.remove('arm'); btn.textContent = normal; action();
       } else {
         normal = btn.textContent; btn.classList.add('arm'); btn.textContent = armedText();
-        timer = setTimeout(function () { btn.classList.remove('arm'); btn.textContent = normal; }, 3000);
+        timer = setTimeout(function () { btn.classList.remove('arm'); btn.textContent = normal; }, 5000);
       }
     });
   }
@@ -402,6 +416,7 @@
   $('batLink').textContent = L.unit;
   try { load(); } catch (e) {}
   render();
+  if (state.localOnly) setStatus(LOCAL_MSG, 'alert');
   if (startedCount() && !state.ended) keepAwake();
   if (state.session && state.pending !== false) { dirty = true; doSync(); }
   google.script.run.withSuccessHandler(function (g) {

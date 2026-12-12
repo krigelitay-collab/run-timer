@@ -56,6 +56,17 @@
   .pill.ex{background:var(--exBg);color:var(--ex)}
   .pill.bad{background:var(--badBg);color:var(--bad)}
   .pill.wait{background:var(--l1);color:var(--sec)}
+  .quick{background:var(--card);border-radius:22px;padding:14px;margin-bottom:6px}
+  .qrow{display:flex;gap:8px}
+  .qrow input{height:64px;font-size:20px;font-weight:600}
+  #qNum{flex:0 0 104px;text-align:center;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;padding:0 6px}
+  #qNum::placeholder,#qName::placeholder{font-size:18px;font-weight:500}
+  #qTeam{margin-top:8px}
+  .quick .seg{margin-top:10px}
+  .quick .seg button{min-height:48px;font-size:17px}
+  .quick .primary{margin-top:12px}
+  #qSug .row{min-height:52px;padding:10px 12px}
+  #qSug .list{background:var(--bg);margin-top:8px}
   .addRow{display:block;width:100%;margin-top:12px;height:52px;border-radius:999px;background:var(--l1);font-weight:600;font-size:16px}
   .miss{background:var(--warnBg);border-radius:20px;padding:12px 14px;margin-bottom:12px}
   .miss .t{font-size:13px;font-weight:700;color:var(--warn);margin-bottom:8px}
@@ -73,6 +84,7 @@
   th.nm{text-align:start;padding-inline-start:14px}
   td{border-top:1px solid var(--line);padding:6px;text-align:center}
   td.nm{text-align:start;padding-inline-start:14px;font-weight:600;white-space:nowrap}
+  th.nm,td.nm{position:sticky;inset-inline-start:0;background:var(--card);z-index:1;box-shadow:-1px 0 0 var(--line)}
   td.nm b{display:inline-block;min-width:30px;color:var(--sec);font-weight:600;font-size:13px}
   td input{width:62px;padding:8px 4px;text-align:center;border-radius:10px;font-weight:600}
   td input.ok{background:var(--okBg);color:var(--ok)}
@@ -93,7 +105,7 @@
   #dim{position:fixed;inset:0;background:rgba(10,30,20,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
   #dim.on{opacity:1;pointer-events:auto}
   #sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;background:var(--card);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));
-    transform:translateY(105%);transition:transform .34s var(--ease);max-height:88vh;overflow:auto;z-index:21}
+    transform:translateY(105%);transition:transform .24s var(--ease);max-height:88vh;overflow:auto;z-index:21}
   #sheet.on{transform:none}
   .grab{width:42px;height:5px;border-radius:3px;background:var(--l3);margin:0 auto 14px}
   #sheet h3{font-size:26px;font-weight:800;margin:0;line-height:1.15}
@@ -104,6 +116,7 @@
   .seg button{flex:1;min-height:40px;border-radius:999px;font-weight:600;font-size:15px;padding:4px 6px;line-height:1.15}
   .seg button.on{background:var(--ink);color:#fff}
   .seg.wrap{flex-wrap:wrap;border-radius:20px}
+  .seg.wrap button{flex:1 1 auto;white-space:nowrap;padding:4px 12px}
   .lbl{font-size:13px;font-weight:700;color:var(--sec);margin:14px 4px 0}
   .note{font-size:14px;color:var(--warn);margin:8px 4px 0}
   .note.info{color:var(--sec)}
@@ -137,12 +150,25 @@
   
   <div id="vReg" class="hidden">
     <h2 class="h">רישום</h2>
-    <p class="lead">לוחצים על שם ומקלידים את המספר שקיבל בסיום</p>
+    <p class="lead">מקלידים את המספר שקיבל בסיום ואת השם, בוחרים בן או בת, ושומרים</p>
+    <div class="quick">
+      <div class="qrow">
+        <input id="qNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="מספר" autocomplete="off" enterkeyhint="next">
+        <input id="qName" placeholder="שם מלא" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      </div>
+      <div id="qSug"></div>
+      <input id="qTeam" class="hidden" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="מספר צוות" autocomplete="off">
+      <div class="seg" id="qG"><button data-v="ב">בן</button><button data-v="נ">בת</button></div>
+      <div id="qTr"></div>
+      <div class="note hidden" id="qNote"></div>
+      <button class="primary" id="qSave">שמירה והבא</button>
+    </div>
+    <div id="regPendBox" class="hidden"><div class="sh" id="regPendT"></div><div class="list" id="regPend"></div></div>
     <div id="regMiss" class="miss hidden"></div>
-    <input id="regQ" class="search" type="search" placeholder="חיפוש שם או מספר" autocomplete="off">
-    <div class="sh" id="regNoT"></div><div class="list" id="regNo"></div>
     <div class="sh" id="regYesT"></div><div class="list" id="regYes"></div>
-    <button class="addRow" data-add="reg">+ שם שלא ברשימה</button>
+    <div id="regNoBox"><div class="sh" id="regNoT"></div>
+    <input id="regQ" class="search" type="search" placeholder="חיפוש שם או מספר" autocomplete="off" style="margin-bottom:8px">
+    <div class="list" id="regNo"></div></div>
   </div>
 
   
@@ -161,7 +187,7 @@
   <div id="vTeam" class="hidden">
     <h2 class="h" id="teamTitle"></h2>
     <input id="tq" class="search" type="search" placeholder="חיפוש שם או מספר" autocomplete="off">
-    <div class="hint">לוחצים על תא, מקלידים ויוצאים. ירוק עובר, אדום נכשל.</div>
+    <div class="hint">לוחצים על תא, מקלידים ויוצאים. ירוק עובר, כחול מצטיין, אדום נכשל.</div>
     <div class="tblWrap"><table id="tbl"></table></div>
   </div>
 
@@ -210,6 +236,13 @@
     if (SHELL && SHELL.status) { SHELL.status(t, warn); $('status').textContent = ''; return; }
     $('status').textContent = t; $('status').className = warn ? 'warn' : '';
   }
+  function ask(o, cb) {
+    if (window.APP && APP.ask) { APP.ask(o, cb); return; }
+    if (o.input !== undefined) { var t = prompt(o.text || o.title); cb(t !== null, (t || '').trim()); } else cb(confirm((o.title || '') + '\n' + (o.text || '')));
+  }
+  function pushCounts() {
+    if (SHELL && SHELL.counts) SHELL.counts({ noNum: people('').filter(function (p) { return !hasNum(p); }).length, noName: missingNums(400).length });
+  }
   function toast(t) {
     $('toast').textContent = t; $('toast').classList.add('on');
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').classList.remove('on'); }, 2400);
@@ -221,7 +254,7 @@
     if (s.th) TH = s.th;
     entries.forEach(function (e) { byNum[e[0]] = e; byKey[key(e[1], e[2])] = e; });
     var pend = entries.filter(function (e) { return e[0] < 0; }).length;
-    if (loaded) setStatus((entries.length - pend) + ' רשומים' + (pend ? ' · ' + pend + ' ממתינים לריצה' : '') + (timed ? ' · ' + timed + ' סיימו' : ''), false);
+    if (loaded) { setStatus((entries.length - pend) + ' רשומים' + (pend ? ' · ' + pend + ' ממתינים' : ''), false); pushCounts(); }
   }
 
 
@@ -313,11 +346,20 @@
     if (q) out = out.filter(function (p) { return p.name.indexOf(q) >= 0 || (p.e && String(p.e[0]) === q) || (!MYTEAM && p.team === q); });
     return out.sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
   }
+  function remember(name, team, g, t) {
+    var r = roster.filter(function (x) { return x[0] === name && String(x[1]) === String(team); })[0];
+    if (r) { r[2] = g; if (t) r[3] = t; } else roster.push([name, team, g, t || '']);
+  }
+  function selAll(el) {
+    if (!el || el.tagName !== 'INPUT') return;
+    setTimeout(function () { try { el.setSelectionRange(0, el.value.length); } catch (e) { try { el.select(); } catch (e2) {} } }, 0);
+  }
   function hasNum(p) { return p.e && p.e[0] > 0; }
   function teamWord(p) { return MYTEAM && p.team === MYTEAM ? '' : 'צוות ' + p.team; }
   function subOf(p, extra) {
     var parts = [];
     if (teamWord(p)) parts.push(teamWord(p));
+    if (p.gender) parts.push(genderWord(p.gender));
     if (TRACKS && p.track) parts.push(p.track);
     if (extra) parts.push(extra);
     return parts.join(' · ');
@@ -347,20 +389,123 @@
     var all = people($('regQ').value);
     regNo = all.filter(function (p) { return !hasNum(p); });
     regYes = all.filter(hasNum).sort(function (a, b) { return a.e[0] - b.e[0]; });
-    $('regNoT').textContent = 'עוד בלי מספר (' + regNo.length + ')';
+    regYes.reverse();
+    var pendP = regNo.filter(function (p) { return p.e && p.e[0] < 0; });
+    regNo = regNo.filter(function (p) { return !(p.e && p.e[0] < 0); });
+    regPend = pendP;
+    $('regPendBox').classList.toggle('hidden', !pendP.length);
+    $('regPendT').textContent = 'נבחנו בתחנה ומחכים למספר (' + pendP.length + ')';
+    $('regPend').innerHTML = rowsOf(pendP, function (p, i) {
+      return '<button class="row" data-p="' + i + '"><span><div class="nm">' + esc(p.name) + '</div><div class="s">' + esc(subOf(p, '')) + '</div></span><span class="end"><span class="badge no">מספר?</span></span></button>';
+    });
+    quickExtras();
+    $('regNoBox').classList.toggle('hidden', !regNo.length && !$('regQ').value);
+    $('regNoT').textContent = 'מהמאגר, עוד בלי מספר (' + regNo.length + ')';
     $('regYesT').textContent = 'רשומים (' + regYes.length + ')';
     $('regNo').innerHTML = regNo.length ? rowsOf(regNo, function (p, i) {
       return '<button class="row" data-p="' + i + '"><span><div class="nm">' + esc(p.name) + '</div>' +
         (subOf(p, p.e ? 'נבחן בתחנה' : '') ? '<div class="s">' + esc(subOf(p, p.e ? 'נבחן בתחנה' : '')) + '</div>' : '') +
         '</span><span class="end"><span class="badge no">מספר?</span></span></button>';
-    }) : '<div class="empty">' + (loaded ? (entries.length || roster.length ? 'אין כאן אף אחד בלי מספר' : 'הרשימה ריקה. מוסיפים עם הכפתור למטה.') : 'טוען...') + '</div>';
+    }) : '<div class="empty">' + (loaded ? 'לא נמצא' : 'טוען...') + '</div>';
     $('regYes').innerHTML = regYes.length ? rowsOf(regYes, function (p, i) {
       return '<button class="row" data-p="' + i + '"><span class="badge">' + p.e[0] + '</span><span><div class="nm">' + esc(p.name) + '</div>' +
         (subOf(p, p.e[4]) ? '<div class="s">' + esc(subOf(p, p.e[4])) + '</div>' : '') + '</span><span class="end edit">שינוי</span></button>';
-    }) : '<div class="empty">עוד אין רשומים</div>';
+    }) : '<div class="empty">' + (loaded ? 'עוד אין רשומים. מתחילים מלמעלה.' : 'טוען...') + '</div>';
   }
+
+
+  var qBusy = false, qSugList = [], qAuto = false;
+  function fullName(n) { return n.split(' ').filter(Boolean).length >= 2; }
+  function quickExtras() {
+    $('qTeam').classList.toggle('hidden', !!MYTEAM);
+    if (TRACKS && tracks.length && !$('qT')) { $('qTr').innerHTML = segHtml('qT', trackItems(), '', true); segBind('qT'); }
+  }
+  segBind('qG');
+  function qSet(id, v) { var el = $(id); if (el) [].forEach.call(el.children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); }
+  function qTeamVal() { return MYTEAM || $('qTeam').value.replace(/[^0-9]/g, ''); }
+  function qCheck() {
+    $('qNum').value = $('qNum').value.replace(/[^0-9]/g, '');
+    var n = Number($('qNum').value), name = $('qName').value.trim().replace(/\s+/g, ' '), msg = '';
+    var same = name && byKey[key(name, qTeamVal())];
+    if (n > 400) msg = 'מספר סיום הוא עד 400';
+    else if (same && same[0] > 0 && same[0] !== n) msg = name + ' כבר רשום כמספר ' + same[0] + '. שמירה תשאל אם להעביר.';
+    else if (n && byNum[n] && byNum[n][1] !== name) msg = 'מספר ' + n + ' כבר רשום ל' + byNum[n][1] + '. שמירה תשאל אם להחליף.';
+    else if (n && timed && n > timed) msg = 'למספר ' + n + ' עוד אין זמן בטיימר. בדקו שהמספר נכון.';
+    var info = !msg && qAuto && !!segVal('qG');
+    if (info) msg = (segVal('qG') === 'נ' ? 'בת' : 'בן') + ' נבחר לפי המאגר. אם זה לא נכון, לוחצים על השני.';
+    $('qNote').textContent = msg; $('qNote').classList.toggle('hidden', !msg); $('qNote').classList.toggle('info', info);
+  }
+  function qErr(t) { $('qNote').textContent = t; $('qNote').classList.remove('hidden', 'info'); }
+  function qSuggest() {
+    var q = $('qName').value.trim();
+    qSugList = q.length >= 2 ? people(q, !MYTEAM).filter(function (p) { return !hasNum(p) && p.name !== q; }).slice(0, 4) : [];
+    $('qSug').innerHTML = qSugList.length ? '<div class="list">' + qSugList.map(function (p, i) {
+      return '<button class="row" data-q="' + i + '"><span><div class="nm">' + esc(p.name) + '</div>' + (subOf(p, p.e ? 'נבחן בתחנה' : '') ? '<div class="s">' + esc(subOf(p, p.e ? 'נבחן בתחנה' : '')) + '</div>' : '') + '</span></button>';
+    }).join('') + '</div>' : '';
+    var exact = people(q, !MYTEAM).filter(function (p) { return p.name === q && !hasNum(p); });
+    if (exact.length === 1) qFill(exact[0], true);
+  }
+  function qFill(p, keepName) {
+    if (!keepName) $('qName').value = p.name;
+    if (!MYTEAM) $('qTeam').value = p.team;
+    if (p.gender) { qSet('qG', p.gender); qAuto = true; }
+    if (TRACKS && p.track) qSet('qT', p.track);
+    $('qSug').innerHTML = ''; qSugList = [];
+    qCheck();
+  }
+  $('qSug').addEventListener('click', function (ev) { var b = ev.target.closest('[data-q]'); if (b) { qFill(qSugList[Number(b.getAttribute('data-q'))]); $('qName').blur(); } });
+  $('qNum').addEventListener('input', qCheck);
+  $('qName').addEventListener('input', function () { if (qAuto || segVal('qG')) { qSet('qG', ''); qSet('qT', ''); qAuto = false; } qSuggest(); qCheck(); });
+  $('qG').addEventListener('click', function () { qAuto = false; qCheck(); });
+  $('qTeam').addEventListener('input', qCheck);
+  $('qNum').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('qName').focus(); } });
+  $('qName').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    if (qSugList.length === 1) qFill(qSugList[0]);
+    if (segVal('qG')) quickSave(false); else $('qName').blur();
+  });
+  function qReset() {
+    $('qNum').value = ''; $('qName').value = ''; qSet('qG', ''); qSet('qT', ''); qAuto = false;
+    $('qSug').innerHTML = ''; qSugList = []; qCheck();
+  }
+  function quickSave(force) {
+    if (qBusy) return;
+    var n = Number($('qNum').value), name = $('qName').value.trim().replace(/\s+/g, ' '), team = qTeamVal(), g = segVal('qG'), t = TRACKS ? segVal('qT') : '';
+    if (n > 400) { qErr('מספר סיום הוא עד 400'); $('qNum').focus(); return; }
+    if (!(n >= 1)) { qErr('הקלידו את מספר הסיום'); $('qNum').focus(); return; }
+    if (!name) { qErr('הקלידו שם מלא'); $('qName').focus(); return; }
+    if (!fullName(name)) { qErr('הקלידו שם מלא: פרטי ומשפחה'); $('qName').focus(); return; }
+    if (!teams[team]) { qErr(team ? 'אין צוות ' + team : 'הקלידו מספר צוות'); $('qTeam').focus(); return; }
+    if (!g) { qErr('בחרו בן או בת'); return; }
+    if (TRACKS && !t) { qErr('בחרו מסלול'); return; }
+    var same = byKey[key(name, team)];
+    var ent = { num: n, name: name, team: team, gender: g, mark: same && same[0] > 0 ? same[4] || '' : '', prevNum: 0, force: !!force };
+    if (TRACKS) ent.track = t;
+    qBusy = true; $('qSave').disabled = true; $('qSave').textContent = 'שומר...';
+    var done = function () { qBusy = false; $('qSave').disabled = false; $('qSave').textContent = 'שמירה והבא'; };
+    google.script.run
+      .withSuccessHandler(function (r) {
+        done();
+        if (r && r.state) setState(r.state);
+        if (r && r.ok) {
+          remember(name, team, g, t);
+          toast(name + ' · מספר ' + n);
+          qReset(); renderReg(); $('qNum').focus();
+          return;
+        }
+        if (r && r.reason === 'num_taken') ask({ title: 'מספר ' + n + ' תפוס', text: 'המספר רשום ל' + r.by + '. להחליף אותו ב' + name + '?', ok: 'כן, להחליף' }, function (ok) { if (ok) quickSave(true); });
+        else if (r && r.reason === 'cadet_taken') ask({ title: name + ' כבר רשום', text: 'הוא רשום כמספר ' + r.num + '. להעביר אותו למספר ' + n + '?', ok: 'כן, להעביר' }, function (ok) { if (ok) quickSave(true); });
+        else toast(r && r.reason === 'bad_team' ? 'אין צוות כזה' : r && r.reason === 'bad_track' ? 'בחרו מסלול' : 'לא נשמר, בדקו את הפרטים');
+      })
+      .withFailureHandler(function () { done(); toast('אין חיבור, לא נשמר. נסו שוב'); })
+      .saveEntryB(BAT, ent);
+  }
+  $('qSave').addEventListener('click', function () { quickSave(false); });
   $('regQ').addEventListener('input', renderReg);
   $('regNo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) regSheet(personFrom(b, regNo)); });
+  var regPend = [];
+  $('regPend').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) regSheet(personFrom(b, regPend)); });
   $('regYes').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) regSheet(personFrom(b, regYes)); });
   $('regMiss').addEventListener('click', function (ev) { var b = ev.target.closest('[data-mn]'); if (b) whoSheet(Number(b.getAttribute('data-mn'))); });
 
@@ -389,10 +534,12 @@
   function renderRes() {
     var pend = entries.filter(function (e) { return e[0] < 0; }).length, reg = entries.length - pend;
     var noName = 0; for (var n = 1; n <= timed; n++) if (!byNum[n]) noName++;
-    var rows = [['סיימו בטיימר', timed], ['רשומים', reg], ['יש זמן ואין שם', noName], ['ממתינים לריצה', pend]];
+    var noTime = entries.filter(function (e) { return e[0] > 0 && e[0] > timed; }).length;
+    var rows = [['סיימו בטיימר', timed], ['רשומים', reg], ['יש זמן ואין שם', noName], ['רשומים בלי זמן (לבדוק את המספר)', noTime], ['ממתינים לריצה (בלי מספר)', pend]];
     if (!TRACKS) {
       var ok = 0, bad = 0, none = 0;
       entries.forEach(function (e) {
+        if (e[0] < 0) return;
         var p = { gender: e[3] }, g = gradeOf(p, 0, valOf(e, 0));
         if (!g) none++; else if (g === 'נכשל') bad++; else ok++;
       });
@@ -464,8 +611,14 @@
     var v = parseVal(idx, inp.value), old = valOf(p.e, idx);
     if (v === null) { toast('תוצאה לא תקינה'); inp.value = old; return; }
     if (String(v) === String(old)) return;
-    if (odd(idx, v) && !confirm('התוצאה ' + v + ' חריגה. לשמור בכל זאת?')) { inp.value = old; return; }
     if (!p.gender || (TRACKS && !trackBy[p.track])) { toast('חסרים פרטים. פתחו את השם בלשונית התחנות'); inp.value = old; return; }
+    if (odd(idx, v)) {
+      ask({ title: 'תוצאה חריגה: ' + v, text: p.name + '. לשמור בכל זאת?', ok: 'לשמור' }, function (ok) { if (ok) cellSave(inp, p, idx, v, old); else inp.value = old; });
+      return;
+    }
+    cellSave(inp, p, idx, v, old);
+  });
+  function cellSave(inp, p, idx, v, old) {
     inp.classList.add('saving');
     saveFor(p, idx, v, function (ok) {
       inp.classList.remove('saving');
@@ -473,7 +626,8 @@
       if (!ok) inp.value = old;
       renderTable();
     });
-  });
+  }
+  $('tbl').addEventListener('focusin', function (ev) { selAll(ev.target); });
   $('tbl').addEventListener('focusout', function () {
     setTimeout(function () { if (tableDirty && !$('tbl').contains(document.activeElement)) renderTable(true); }, 0);
   });
@@ -539,7 +693,7 @@
     });
   }
   function segVal(id) { var el = $(id); if (!el) return null; var b = el.querySelector('button.on'); return b ? b.getAttribute('data-v') : null; }
-  function trackItems() { return tracks.map(function (t) { return [t.name, t.name.replace(/\+/g, ' / ')]; }); }
+  function trackItems() { return tracks.map(function (t) { return [t.name, t.name.replace(/\+/g, ', ')]; }); }
   function missingDetailsHtml(p) {
     var h = '';
     if (!p.gender) h += '<div class="lbl">מין</div>' + segHtml('shG', [['ב', 'בן'], ['נ', 'בת']], '');
@@ -555,7 +709,11 @@
   function regSheet(p, presetNum) {
     var e = p.e, cur = e && e[0] > 0 ? e[0] : 0;
     var sub = [teamWord(p) || ('צוות ' + p.team), genderWord(p.gender), TRACKS ? p.track : '', e && e[0] < 0 ? 'נבחן בתחנה' : ''].filter(Boolean).join(' · ');
-    openSheet('<h3>' + esc(p.name) + '</h3><div class="s">' + esc(sub) + '</div>' + missingDetailsHtml(p) +
+    var edit = cur > 0;
+    var editHtml = edit ? '<div class="lbl">שם</div><input id="shName" autocomplete="off" value="' + esc(p.name) + '">' +
+      '<div class="lbl">בן או בת</div>' + segHtml('shG', [['ב', 'בן'], ['נ', 'בת']], p.gender) +
+      (TRACKS ? '<div class="lbl">מסלול</div>' + segHtml('shT', trackItems(), p.track, true) : '') + '<div class="lbl">מספר סיום</div>' : missingDetailsHtml(p);
+    openSheet('<h3>' + esc(p.name) + '</h3><div class="s">' + esc(sub) + '</div>' + editHtml +
       '<input class="bigIn" id="shNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="מספר סיום" autocomplete="off" value="' + (presetNum || cur || '') + '">' +
       '<div class="note hidden" id="shNote"></div>' +
       '<div class="lbl">סימון</div>' + segHtml('shMark', (L.marks || [['', 'רגיל']]).map(function (m) { return [m[0], m[1]]; }), e ? e[4] || '' : '') +
@@ -567,27 +725,38 @@
       var n = Number($('shNum').value), other = byNum[n] && n !== cur ? byNum[n] : null, msg = '';
       if (other) msg = 'מספר ' + n + ' רשום ל' + other[1] + '. שמירה תשאל אם להחליף.';
       else if (n && timed && n > timed) msg = 'למספר ' + n + ' עוד אין זמן בטיימר. בדקו שהמספר נכון.';
+      if (n > 400) msg = 'מספר סיום הוא עד 400';
       $('shNote').textContent = msg; $('shNote').classList.toggle('hidden', !msg);
       $('shSave').disabled = !(n >= 1 && n <= 400);
     };
     $('shNum').addEventListener('input', check); check();
     $('shNum').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') doSave(false); });
     var doSave = function (force) {
-      if (saving || $('shSave').disabled || !takeDetails(p)) return;
-      var ent = { num: Number($('shNum').value), name: p.name, team: p.team, gender: p.gender, mark: segVal('shMark') || '', prevNum: cur, force: !!force };
+      if (saving || $('shSave').disabled) return;
+      var nm = p.name, gd = p.gender, tr = p.track;
+      if (edit) {
+        nm = $('shName').value.trim().replace(/\s+/g, ' '); gd = segVal('shG') || ''; tr = TRACKS ? segVal('shT') || '' : '';
+        if (!fullName(nm)) { toast('הקלידו שם מלא: פרטי ומשפחה'); return; }
+        if (!gd) { toast('בחרו בן או בת'); return; }
+        if (TRACKS && !tr) { toast('בחרו מסלול'); return; }
+      } else {
+        if (!takeDetails(p)) return;
+        gd = p.gender; tr = p.track;
+      }
+      var ent = { num: Number($('shNum').value), name: nm, team: p.team, gender: gd, mark: segVal('shMark') || '', prevNum: cur, force: !!force };
       if (cur) ent.prevName = p.name;
-      if (TRACKS) ent.track = p.track;
+      if (TRACKS) ent.track = tr;
       saving = true; $('shSave').disabled = true; $('shSave').textContent = 'שומר...';
       google.script.run
         .withSuccessHandler(function (r) {
           saving = false; if ($('shSave')) { $('shSave').textContent = 'שמירה'; $('shSave').disabled = false; }
           if (r && r.state) setState(r.state);
           if (r && r.ok) {
-            if (!roster.some(function (x) { return x[0] === p.name && String(x[1]) === p.team; })) roster.push([p.name, p.team, p.gender, p.track || '']);
-            closeSheet(); toast(p.name + ' · מספר ' + ent.num); return;
+            remember(nm, p.team, gd, tr);
+            closeSheet(); toast(nm + ' · מספר ' + ent.num); return;
           }
-          if (r && r.reason === 'num_taken') { if (confirm('מספר ' + ent.num + ' רשום ל' + r.by + '. להחליף אותו ב' + p.name + '?')) doSave(true); }
-          else if (r && r.reason === 'cadet_taken') { if (confirm(p.name + ' כבר רשום כמספר ' + r.num + '. להעביר למספר ' + ent.num + '?')) doSave(true); }
+          if (r && r.reason === 'num_taken') ask({ title: 'מספר ' + ent.num + ' תפוס', text: 'המספר רשום ל' + r.by + '. להחליף אותו ב' + nm + '?', ok: 'כן, להחליף' }, function (ok) { if (ok) doSave(true); });
+          else if (r && r.reason === 'cadet_taken') ask({ title: nm + ' כבר רשום', text: 'הוא רשום כמספר ' + r.num + '. להעביר אותו למספר ' + ent.num + '?', ok: 'כן, להעביר' }, function (ok) { if (ok) doSave(true); });
           else if (r && r.reason === 'moved') { toast('הרישום השתנה בטלפון אחר. בדקו ונסו שוב'); closeSheet(); }
           else toast(r && r.reason === 'bad_team' ? 'אין צוות כזה' : r && r.reason === 'bad_track' ? 'בחרו מסלול' : 'לא נשמר, בדקו את הפרטים');
         })
@@ -599,13 +768,16 @@
     };
     $('shSave').addEventListener('click', function () { doSave(false); });
     if ($('shDel')) $('shDel').addEventListener('click', function () {
-      if (saving || !confirm('למחוק את הרישום של ' + p.name + ' (מספר ' + cur + ')? גם ' + (L.manual || 'התוצאות') + ' שלו יימחקו.')) return;
+      if (saving) return;
+      ask({ title: 'למחוק את ' + p.name + '?', text: 'הרישום במספר ' + cur + ' יימחק, וגם ' + (L.manual || 'התוצאות') + ' שלו.', ok: 'מחיקה', danger: true }, function (ok) { if (ok) doDel(); });
+    });
+    var doDel = function () {
       saving = true;
       google.script.run
         .withSuccessHandler(function (r) { saving = false; if (r && r.state) setState(r.state); closeSheet(); toast('הרישום נמחק'); })
         .withFailureHandler(function () { saving = false; toast('אין חיבור, לא נמחק'); })
         .removeEntryB(BAT, cur, p.name);
-    });
+    };
   }
 
   function whoSheet(n) {
@@ -622,7 +794,11 @@
     };
     $('shQ').addEventListener('input', draw); draw();
     $('shPick').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) regSheet(personFrom(b, list), n); });
-    $('shNew').addEventListener('click', function () { newSheet('reg', n, $('shQ').value.trim()); });
+    $('shNew').addEventListener('click', function () {
+      var q = $('shQ').value.trim();
+      if (view !== 'reg') { newSheet('reg', n, q); return; }
+      closeSheet(); qReset(); $('qNum').value = n; $('qName').value = q; qCheck(); $('qName').focus();
+    });
   }
 
   function stationSheet(p) {
@@ -633,7 +809,9 @@
       '<div class="lbl" id="shLbl"></div>' +
       '<input class="bigIn" id="shVal" inputmode="' + (d.sec ? 'decimal' : 'numeric') + '" placeholder="' + (d.sec ? 'שניות' : 'חזרות') + '" autocomplete="off" value="' + esc(old) + '">' +
       '<div class="vrow"><span id="shGr"></span><span class="note info" id="shOld" style="margin:0"></span></div><div id="sScale"></div>' +
-      '<button class="primary" id="shSave">שמור והבא</button>', '#shVal');
+      '<button class="primary" id="shSave">שמור והבא</button><button class="ghost" id="shSkip">דלג לבא בתור</button>', '#shVal');
+    $('shVal').addEventListener('focus', function () { selAll($('shVal')); });
+    setTimeout(function () { if ($('shVal') && document.activeElement === $('shVal')) selAll($('shVal')); }, 380);
     var upd = function () {
       var t = thOf(p), th = t && t[d.key];
       $('shLbl').textContent = defLabel(d, t) + (thText(d, th) ? ' · ' + thText(d, th) : '');
@@ -649,7 +827,21 @@
     var save = function () {
       var v = parseVal(idx, $('shVal').value);
       if (saving || v === null || v === '' || !takeDetails(p)) return;
-      if (odd(idx, v) && !confirm('התוצאה ' + v + ' חריגה. לשמור בכל זאת?')) return;
+      if (odd(idx, v)) { ask({ title: 'תוצאה חריגה: ' + v, text: p.name + '. לשמור בכל זאת?', ok: 'לשמור' }, function (ok) { if (ok) doSave(v); else $('shVal').focus(); }); return; }
+      doSave(v);
+    };
+    var nextOf = function (pos) {
+      for (var k = 1; k <= stList.length; k++) {
+        var c = stList[(Math.max(pos, 0) + k) % stList.length];
+        if (c && c.name !== p.name && valOf(c.e, idx) === '') return c;
+      }
+      return null;
+    };
+    $('shSkip').addEventListener('click', function () {
+      var nx = nextOf(stList.indexOf(p));
+      if (nx) stationSheet(nx); else { closeSheet(); toast('אין עוד מי שחסר'); }
+    });
+    var doSave = function (v) {
       var g = gradeOf(p, idx, v);
       $('shSave').disabled = true; $('shSave').textContent = 'שומר...';
       var pos = stList.indexOf(p);
@@ -657,11 +849,7 @@
         if (!ok) { if ($('shSave')) { $('shSave').textContent = 'שמור והבא'; upd(); } return; }
         toast(p.name + ' · ' + v + (g ? ' · ' + g : ''));
         renderSt();
-        var next = null;
-        for (var k = 1; k <= stList.length && !next; k++) {
-          var c = stList[(Math.max(pos, 0) + k) % stList.length];
-          if (c && c.name !== p.name && valOf(c.e, idx) === '') next = c;
-        }
+        var next = nextOf(pos);
         if (next) stationSheet(next); else { closeSheet(); toast('כולם ברשימה קיבלו תוצאה'); }
       });
     };
@@ -688,24 +876,42 @@
     $('nTeam').addEventListener('input', teamOk);
     $('nSave').addEventListener('click', function () {
       var p = { name: $('nName').value.trim().replace(/\s+/g, ' '), team: $('nTeam').value.trim(), gender: segVal('nG') || '', track: TRACKS ? segVal('nT') || '' : '', e: null };
-      if (!p.name) { toast('הקלידו שם מלא'); return; }
+      if (!fullName(p.name)) { toast('הקלידו שם מלא: פרטי ומשפחה'); return; }
       if (!teamOk()) { toast('בדקו את מספר הצוות'); return; }
       if (!p.gender) { toast('בחרו בן או בת'); return; }
       if (TRACKS && !p.track) { toast('בחרו מסלול'); return; }
       p.e = byKey[key(p.name, p.team)] || null;
       if (mode === 'reg') {
         var n = Number(($('nNum').value || '').replace(/[^0-9]/g, ''));
-        if (!(n >= 1 && n <= 400)) { toast('הקלידו מספר סיום'); return; }
-        regSheet(p, n); return;
+        if (!(n >= 1 && n <= 400)) { toast(n > 400 ? 'מספר סיום הוא עד 400' : 'הקלידו מספר סיום'); return; }
+        saveNew(p, n, false); return;
       }
       saving = true; $('nSave').disabled = true;
       ensureEntry(p, function (e) {
         saving = false;
         if (!e) { if ($('nSave')) $('nSave').disabled = false; return; }
-        if (!roster.some(function (x) { return x[0] === p.name && String(x[1]) === p.team; })) roster.push([p.name, p.team, p.gender, p.track || '']);
+        remember(p.name, p.team, p.gender, p.track);
         stationSheet(p);
       });
     });
+  }
+  function saveNew(p, n, force) {
+    if (saving) return;
+    var ent = { num: n, name: p.name, team: p.team, gender: p.gender, mark: '', prevNum: 0, force: !!force };
+    if (TRACKS) ent.track = p.track;
+    saving = true; if ($('nSave')) $('nSave').disabled = true;
+    var done = function () { saving = false; if ($('nSave')) $('nSave').disabled = false; };
+    google.script.run
+      .withSuccessHandler(function (r) {
+        done();
+        if (r && r.state) setState(r.state);
+        if (r && r.ok) { remember(p.name, p.team, p.gender, p.track); closeSheet(); toast(p.name + ' · מספר ' + n); return; }
+        if (r && r.reason === 'num_taken') ask({ title: 'מספר ' + n + ' תפוס', text: 'המספר רשום ל' + r.by + '. להחליף אותו ב' + p.name + '?', ok: 'כן, להחליף' }, function (ok) { if (ok) saveNew(p, n, true); });
+        else if (r && r.reason === 'cadet_taken') ask({ title: p.name + ' כבר רשום', text: 'הוא רשום כמספר ' + r.num + '. להעביר אותו למספר ' + n + '?', ok: 'כן, להעביר' }, function (ok) { if (ok) saveNew(p, n, true); });
+        else toast(r && r.reason === 'bad_team' ? 'אין צוות כזה' : 'לא נשמר, בדקו את הפרטים');
+      })
+      .withFailureHandler(function () { done(); toast('אין חיבור, לא נשמר. נסו שוב'); })
+      .saveEntryB(BAT, ent);
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-add]'); if (!b) return;
@@ -767,21 +973,38 @@
     }
   }
 
+  var TKEY = 'rtTimerV3' + ('_' + BAT);
+  function openRun() {
+    try { var t = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (t && t.session && !t.ended && Object.keys(t.starts || {}).length) return (t.finishes || []).length; } catch (e) {}
+    return -1;
+  }
   function resetAll() {
     if (saving || exporting) return;
-    if (!confirm('לאפס את ' + L.unit + ' למדידה הבאה?\n\nכדאי קודם לייצא את התוצאות לאקסל. יישמר עותק ארכיון בדרייב, ואז יימחקו ' + entries.length + ' רשומים, התחנות, הזמנים והזינוקים. מאגר השמות נשאר.')) return;
-    var typed = prompt('כדי לאשר, כתבו את השם: ' + BAT_NAME);
-    if (typed === null) return;
-    if (typed.trim() !== BAT_NAME) { toast('השם לא תואם, לא אופס'); return; }
+    var run = openRun();
+    var warn = (run >= 0 ? 'שימו לב: בטלפון הזה הטיימר עדיין רץ (' + run + ' סיומים). האיפוס יעצור אותו.\n\n' : '') +
+      (timed && run < 0 ? 'בגיליון יש ' + timed + ' זמנים. אם טיימר בטלפון אחר עדיין רץ, הזמנים שלו יישארו רק בו.\n\n' : '');
+    var reg = entries.filter(function (e) { return e[0] > 0; }).length, pend = entries.length - reg;
+    ask({ title: 'לאפס את ' + L.unit + ' למדידה הבאה?', text: warn + 'כדאי קודם לייצא לאקסל. יישמר עותק ארכיון בדרייב, ואז יימחקו ' + reg + ' רשומים' + (pend ? ' ו-' + pend + ' ממתינים' : '') + ', התחנות, הזמנים והזינוקים. מאגר השמות נשאר.', ok: 'המשך', danger: true }, function (ok) {
+      if (!ok) return;
+      ask({ title: 'אישור אחרון', text: 'כדי לאפס, כתבו את השם: ' + BAT_NAME, input: BAT_NAME, ok: 'איפוס', danger: true }, function (ok2, typed) {
+        if (!ok2) return;
+        if (typed !== BAT_NAME) { toast('השם לא תואם, לא אופס'); return; }
+        doReset(typed);
+      });
+    });
+  }
+  function doReset(typed) {
     saving = true; toast('מאפס...');
     google.script.run
       .withSuccessHandler(function (r) {
         saving = false;
         if (!r || !r.ok) { toast('לא אופס'); return; }
         setState(r.state); renderView(); toast('אופס. הארכיון נשמר בדרייב');
+        try { localStorage.removeItem(TKEY); } catch (e) {}
+        if (SHELL && SHELL.resetTimer) SHELL.resetTimer();
       })
       .withFailureHandler(function (err) { saving = false; toast('האיפוס נכשל' + (err && err.message ? ': ' + err.message : '')); })
-      .resetFromAppB(BAT, typed.trim());
+      .resetFromAppB(BAT, typed);
   }
 
 
@@ -793,7 +1016,7 @@
     else if (view === 'team') renderTable();
     else if (view === 'fin') renderFin();
     else if (view === 'res') renderRes();
-    if (SHELL && SHELL.counts) SHELL.counts({ noNum: people('').filter(function (p) { return !hasNum(p); }).length, noName: missingNums(400).length });
+    pushCounts();
   }
   function show(v) {
     if (!VIEWS[v]) v = 'reg';

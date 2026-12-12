@@ -101,9 +101,36 @@ var APP = (function () {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
+  // חלון אישור של האפליקציה, במקום confirm/prompt של הדפדפן (שנחסמים בחלק מהטלפונים).
+  // מתוך מסגרת הוא נפתח במעטפת, על כל המסך. o: {title, text, ok, cancel, danger, input}. cb(ok, text)
+  var ASK_CSS = '.rtAsk{position:fixed;inset:0;z-index:1000;background:rgba(10,30,20,.45);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;transition:opacity .16s}' +
+    '.rtAsk.on{opacity:1}.rtAskC{background:#fff;color:#0f3b2c;border-radius:24px;padding:22px 20px 16px;width:100%;max-width:380px;font-family:Rubik,-apple-system,Arial,sans-serif;direction:rtl;text-align:right;transform:scale(.96);transition:transform .16s}' +
+    '.rtAsk.on .rtAskC{transform:none}.rtAskC b{display:block;font-size:21px;font-weight:800;line-height:1.25}.rtAskC p{margin:8px 0 0;font-size:15px;line-height:1.5;color:#4d6358}' +
+    '.rtAskC input{display:block;width:100%;margin-top:14px;border:0;outline:none;background:#e5ebe5;border-radius:14px;padding:13px 14px;font:inherit;font-size:18px;color:#0f3b2c;box-sizing:border-box}' +
+    '.rtAskB{display:flex;flex-direction:column;gap:8px;margin-top:18px}.rtAskB button{font:inherit;font-size:17px;font-weight:700;border:0;border-radius:999px;height:52px;cursor:pointer}' +
+    '.rtAskB .ok{background:#0f3b2c;color:#fff}.rtAskB .ok.danger{background:#d1241b}.rtAskB .no{background:#e5ebe5;color:#0f3b2c}';
+  function escA(t) { return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function ask(o, cb) {
+    try { if (EMBED && window.parent.APP && window.parent.APP.ask) { window.parent.APP.ask(o, cb); return; } } catch (e) {}
+    if (!document.getElementById('rtAskCss')) { var st = document.createElement('style'); st.id = 'rtAskCss'; st.textContent = ASK_CSS; document.head.appendChild(st); }
+    var box = document.createElement('div'); box.className = 'rtAsk';
+    box.innerHTML = '<div class="rtAskC" role="alertdialog"><b>' + escA(o.title) + '</b>' + (o.text ? '<p>' + escA(o.text).replace(/\n/g, '<br>') + '</p>' : '') +
+      (o.input !== undefined ? '<input autocomplete="off" autocapitalize="off" placeholder="' + escA(o.input) + '">' : '') +
+      '<div class="rtAskB"><button class="ok' + (o.danger ? ' danger' : '') + '">' + escA(o.ok || 'אישור') + '</button><button class="no">' + escA(o.cancel || 'ביטול') + '</button></div></div>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function () { box.classList.add('on'); });
+    var inp = box.querySelector('input'); if (inp) setTimeout(function () { inp.focus(); }, 60);
+    var closed = false;
+    var done = function (ok) { if (closed) return; closed = true; var v = inp ? inp.value.trim() : ''; box.remove(); try { cb(ok, v); } catch (e) {} };
+    box.querySelector('.ok').addEventListener('click', function () { done(true); });
+    box.querySelector('.no').addEventListener('click', function () { done(false); });
+    box.addEventListener('click', function (e) { if (e.target === box) done(false); });
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(true); });
+  }
+
   var c = cur || {};
   return {
-    page: page, login: login, refresh: refresh, logout: logout, choose: choose, call: call, get: get, put: put,
+    page: page, login: login, refresh: refresh, logout: logout, choose: choose, call: call, get: get, put: put, ask: ask,
     get session() { return session; },
     bat: c.b || '', kind: c.kind || '', batName: c.name || '', labels: c.labels || {}
   };
